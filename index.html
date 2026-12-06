@@ -591,6 +591,12 @@ q{font-family:var(--frame);font-style:italic}
 
 
 /* vocabulary section */
+.v-tabs{overflow-x:auto;scrollbar-width:none}
+.v-tabs::-webkit-scrollbar{display:none}
+.v-tabs button{padding:12px 11px;white-space:nowrap}
+.vw.rare{background:color-mix(in srgb,var(--s1) 30%,transparent);border-bottom:2px solid var(--s1);cursor:pointer;padding:0 1px}
+.v-news h3{font:600 18px/1.3 var(--display)}
+
 .v-test{text-align:center}
 .v-prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .v-prog span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
@@ -1592,7 +1598,7 @@ async function claudeCall(prompt, opts){
     res = await fetch("https://api.anthropic.com/v1/messages", {
       method:"POST", signal:opts.signal,
       headers:{"x-api-key":key, "anthropic-version":"2023-06-01", "content-type":"application/json", "anthropic-dangerous-direct-browser-access":"true"},
-      body:JSON.stringify({model:opts.model || currentModel(), max_tokens:opts.maxTokens || 1600, stream:!!opts.onText, messages:[{role:"user", content:prompt}]})
+      body:JSON.stringify(Object.assign({model:opts.model || currentModel(), max_tokens:opts.maxTokens || 1600, stream:!!opts.onText, messages:opts.messages || [{role:"user", content:prompt}]}, opts.tools ? {tools:opts.tools} : {}))
     });
   }catch(e){ throw {code:"network", message:String(e && e.message || e)}; }
   if(!res.ok){
@@ -1602,7 +1608,7 @@ async function claudeCall(prompt, opts){
   }
   if(!opts.onText){
     const j = await res.json();
-    return {text:(j.content || []).filter(b => b.type === "text").map(b => b.text).join("")};
+    return {text:(j.content || []).filter(b => b.type === "text").map(b => b.text).join(""), stop:j.stop_reason, content:j.content || []};
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = "", text = "";
@@ -1623,7 +1629,7 @@ async function claudeCall(prompt, opts){
   return {text};
 }
 function initSample(){
-  sampleFn = apiKey() ? ((prompt) => claudeCall(prompt)) : null;
+  sampleFn = apiKey() ? ((prompt, opts) => claudeCall(prompt, opts)) : null;
   document.body.classList.toggle("has-ai", !!sampleFn);
 }
 
@@ -2930,8 +2936,14 @@ const VCOVER = [[0, .55], [1000, .80], [2000, .87], [3000, .91], [4000, .93], [6
 let VW = null, vwLoading = null;
 let VC = (() => { const c = lsGet(VOC_CARDS_LS); return c && typeof c === "object" && !Array.isArray(c) ? c : {}; })();
 const vcSave = () => lsSet(VOC_CARDS_LS, VC);
-const vstate = {tab:"home", test:null, testResult:null, lesson:null, read:null, quiz:null, busy:"", err:"", sheet:null};
+const vstate = {retry:null, news:null, pread:null, nread:null, tab:"home", test:null, testResult:null, lesson:null, read:null, quiz:null, busy:"", err:"", sheet:null};
 
+/* Read and News each keep their own open text; vstate.read points at the one for the current tab. */
+function vGoTab(k){
+  if(vstate.tab === "read") vstate.pread = vstate.read; else if(vstate.tab === "news") vstate.nread = vstate.read;
+  vstate.tab = k;
+  if(k === "read") vstate.read = vstate.pread; else if(k === "news") vstate.read = vstate.nread;
+}
 function VS(){
   const v = S.vocab = (S.vocab && typeof S.vocab === "object" && !Array.isArray(S.vocab)) ? S.vocab : {};
   if(!v.w || typeof v.w !== "object" || Array.isArray(v.w)) v.w = {};     // word -> {s:"k"|"l"|"m", b:box, d:due, r:right, x:wrong, t:updated}
@@ -2973,6 +2985,7 @@ function vCoverage(n){
   return VCOVER[VCOVER.length - 1][1];
 }
 const vKnownLimit = () => { const l = VS().level; return l && l.size ? Math.round(l.size * 0.9) : 3000; };
+const vRareLimit = () => Math.max(10000, Math.round(vKnownLimit() * 1.5));   // beyond this: advanced (C1/C2) vocabulary
 const vStartRank = () => { const l = VS().level; return l && l.start != null ? l.start * VBAND : 2000; };
 function vNextWords(n){
   const out = [];
@@ -3067,7 +3080,7 @@ function vtResultView(pane){
     <p class="muted" style="margin:8px 0 0">Your learning path starts at word ${(est.start * VBAND + 1).toLocaleString("en-US")} of the frequency list. Words you said you know are marked as known and won't come back as new.</p>
     <div class="row" style="margin-top:16px"><button class="btn primary" id="vr-learn">Start learning →</button><button class="btn" id="vr-home">Overview</button></div>
   </section>`;
-  $("#vr-learn", pane).onclick = () => { vstate.testResult = null; vstate.tab = "learn"; renderVocab(); };
+  $("#vr-learn", pane).onclick = () => { vstate.testResult = null; vGoTab("learn"); renderVocab(); };
   $("#vr-home", pane).onclick = () => { vstate.testResult = null; renderVocab(); };
 }
 
@@ -3088,15 +3101,45 @@ function vCardFrom(c){
   if(!/^[a-z]{2,}$/.test(w) || !c.meaning) return null;
   return [w, {ipa:String(c.ipa || "").slice(0, 60), pos:String(c.pos || "").slice(0, 24), meaning:String(c.meaning).slice(0, 220), col:arr(c.col).slice(0, 4).map(x => String(x).slice(0, 60)), ex:String(c.ex || "").slice(0, 300), cefr:String(c.cefr || "").slice(0, 3)}];
 }
+/* Complete JSON objects found in a reply that may be fenced, wrapped in prose or cut off by max_tokens. */
+function vObjects(text){
+  const out = [], re = /\{(?:[^{}"]|"(?:[^"\\]|\\.)*")*\}/g;
+  let m;
+  while((m = re.exec(String(text || "")))){ try{ out.push(JSON.parse(m[0])); }catch(e){} }
+  return out;
+}
+/* Asks for cards in small batches (so a reply never gets near the token limit), keeps every complete card even if a reply
+   is cut off, and retries the missing words once, two at a time. Throws the API's own error message when nothing works. */
 async function vEnsureCards(words){
   const need = words.filter(w => !VC[w]);
-  for(let i = 0; i < need.length; i += 8){
-    const chunk = need.slice(i, i + 8), j = await askJSON(cardsPrompt(chunk));
-    for(const c of arr(j && j.cards)){ const p = vCardFrom(c); if(p && chunk.includes(p[0])) VC[p[0]] = p[1]; }
-    vcSave();
+  let lastErr = null, note = "";
+  const run = async chunk => {
+    try{
+      const r = await sampleFn(cardsPrompt(chunk), {maxTokens:3000});
+      vObjects(r && r.text).forEach(c => { const p = vCardFrom(c); if(p && chunk.includes(p[0])) VC[p[0]] = p[1]; });
+      const miss = chunk.filter(w => !VC[w]);
+      if(miss.length) note = (r && r.stop === "max_tokens") ? "The reply was cut off (token limit)." : "The reply had no usable cards.";
+    }catch(e){ lastErr = e; }
+  };
+  const chunks = []; for(let i = 0; i < need.length; i += 4) chunks.push(need.slice(i, i + 4));
+  await Promise.all(chunks.map(run));
+  const missing = need.filter(w => !VC[w]);
+  if(missing.length && !(lastErr && ["no_key", "bad_key", "credit", "rate_limited"].includes(lastErr.code))){
+    const again = []; for(let i = 0; i < missing.length; i += 2) again.push(missing.slice(i, i + 2));
+    for(const c of again) await run(c);
   }
+  vcSave();
+  if(need.length && need.every(w => !VC[w])) throw lastErr || {code:"cards", message:note || "No word cards came back."};
   return words.filter(w => VC[w]);
 }
+/* The API's own error text (not a generic message), plus a way to try again. */
+function vErrText(e, what){
+  if(e && e.code === "parse") return what + ": Claude's reply was not valid JSON. Try again.";
+  if(e && ["no_key", "bad_key", "credit", "rate_limited", "overloaded", "network"].includes(e.code)) return aiError(e);
+  const m = e && (e.message || (e instanceof SyntaxError ? "unreadable reply" : "")) ;
+  return what + (m ? ": " + String(m).slice(0, 220) : ".") + (e && e.code && e.code !== "api" && e.code !== "cards" ? " [" + e.code + "]" : "");
+}
+function vFail(e, what, retry){ vstate.err = vErrText(e, what); vstate.retry = retry || null; }
 const vHighlight = (text, w) => esc(text).replace(new RegExp("\\b(" + reEsc(w) + ")\\b", "i"), "<mark class=\"hl\">$1</mark>");
 function vCardHTML(w, c){
   return `<div class="v-card">
@@ -3112,7 +3155,7 @@ function vCardHTML(w, c){
 /* ---- learn: lessons of 8 words from your level upward ---- */
 async function vLessonStart(){
   if(!sampleFn){ vstate.err = aiError({code:"no_key"}); return renderVocab(); }
-  vstate.busy = "Preparing your words…"; vstate.err = ""; renderVocab();
+  vstate.busy = "Preparing your words…"; vstate.err = ""; vstate.retry = null; renderVocab();
   try{
     await vocabLoad();
     const words = vNextWords(8);
@@ -3121,7 +3164,7 @@ async function vLessonStart(){
     const ok = words.filter(w => VC[w]);
     if(!ok.length) throw {message:"Claude did not return word cards."};
     vstate.lesson = {words:ok, i:0, learn:[]};
-  }catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not prepare the lesson" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  }catch(e){ vFail(e, "Could not prepare the lesson", vLessonStart); }
   vstate.busy = ""; renderVocab();
 }
 function vLessonView(pane){
@@ -3138,7 +3181,7 @@ function vLessonView(pane){
 }
 function vLessonEnd(){
   const L = vstate.lesson; vstate.lesson = null;
-  if(L.learn.length){ vstate.quiz = vqNew(L.learn, "Quick check on today's words"); vstate.tab = "practise"; }
+  if(L.learn.length){ vstate.quiz = vqNew(L.learn, "Quick check on today's words"); vGoTab("practise"); }
   renderVocab();
 }
 function vLearnPane(pane){
@@ -3152,7 +3195,7 @@ function vLearnPane(pane){
     <div class="row" style="margin-top:14px"><button class="btn primary" id="vl-start"${sampleFn ? "" : " disabled"}>Start lesson · 8 words</button>${l ? "" : '<button class="btn" id="vl-test">Take the level test</button>'}</div>
   </section>`;
   $("#vl-start", pane).onclick = vLessonStart;
-  const t = $("#vl-test", pane); if(t) t.onclick = () => { vstate.tab = "home"; vtBegin(); };
+  const t = $("#vl-test", pane); if(t) t.onclick = () => { vGoTab("home"); vtBegin(); };
 }
 
 /* ---- practise: recall, meaning in context, collocation ---- */
@@ -3183,7 +3226,7 @@ async function vqPrepare(q){
     if(sampleFn) await vEnsureCards(words);
     q.qs = vqBuild(words, spot);
     if(!q.qs.length) throw {message:"No word cards yet. Do a lesson or add words from the Read tab first."};
-  }catch(e){ vstate.err = e && e.code ? aiError(e) : (e && e.message) || "Could not start the practice."; vstate.quiz = null; }
+  }catch(e){ vFail(e, "Could not start the practice", () => { vstate.quiz = vqNew(q.words, q.title); vqPrepare(vstate.quiz); }); vstate.quiz = null; }
   q.loading = false; renderVocab();
 }
 function vqFinish(q){
@@ -3202,7 +3245,7 @@ function vQuizPane(pane){
       ${vstate.err ? `<p class="v-note">${esc(vstate.err)}</p>` : ""}
       <div class="row"><button class="btn primary" id="vq-go"${due.length ? "" : " disabled"}>Start practice</button><button class="btn" id="vq-learn">Learn new words</button></div></section>`;
     $("#vq-go", pane).onclick = () => { vstate.err = ""; vstate.quiz = vqNew(shuffle(due), "Practice"); vqPrepare(vstate.quiz); };
-    $("#vq-learn", pane).onclick = () => { vstate.tab = "learn"; renderVocab(); };
+    $("#vq-learn", pane).onclick = () => { vGoTab("learn"); renderVocab(); };
     return;
   }
   if(q.loading){ pane.innerHTML = `<section class="panel"><p class="v-wait">Preparing your questions…</p></section>`; return; }
@@ -3210,7 +3253,7 @@ function vQuizPane(pane){
   if(q.i >= q.qs.length){
     pane.innerHTML = vqFinish(q);
     $("#vq-more", pane).onclick = () => { vstate.quiz = null; renderVocab(); };
-    $("#vq-home", pane).onclick = () => { vstate.quiz = null; vstate.tab = "home"; renderVocab(); };
+    $("#vq-home", pane).onclick = () => { vstate.quiz = null; vGoTab("home"); renderVocab(); };
     return;
   }
   const cur = q.qs[q.i], w = cur.w, c = VC[w], re = new RegExp("\\b" + reEsc(w) + "\\b", "i");
@@ -3277,11 +3320,11 @@ function vKind(tok, start, targets){
   if(targets && forms.some(f => targets.has(f))) return "target";
   if(best >= 0 && best < vKnownLimit()) return "known";
   if(lower.length <= 2) return "known";
-  return "unknown";
+  return best < 0 || best >= vRareLimit() ? "rare" : "unknown";
 }
 const TOKEN_RE = /[A-Za-z]+(?:['’][A-Za-z]+)?/g;
 function vAnalyze(text, targets){
-  const html = [], count = {known:0, learning:0, unknown:0, target:0, name:0}, unk = new Map();
+  const html = [], count = {known:0, learning:0, unknown:0, rare:0, target:0, name:0}, unk = new Map();
   text.split(/\n{1,}/).filter(p => p.trim()).forEach(par => {
     let last = 0, m, out = "";
     TOKEN_RE.lastIndex = 0;
@@ -3294,14 +3337,14 @@ function vAnalyze(text, targets){
       if(k === "name") out += esc(m[0]);
       else {
         const base = vForms(m[0].toLowerCase().replace(/’/g, "'")).find(f => vRank(f) >= 0) || m[0].toLowerCase();
-        if(k === "unknown" || k === "target") unk.set(base, (unk.get(base) || 0) + 1);
+        if(k === "unknown" || k === "rare" || k === "target") unk.set(base, (unk.get(base) || 0) + 1);
         out += `<span class="vw ${k === "known" ? "" : k}" data-w="${esc(m[0].toLowerCase().replace(/’/g, "'"))}" data-b="${esc(base)}"${k === "known" ? "" : ' role="button" tabindex="0"'}>${esc(m[0])}</span>`;
       }
     }
     out += esc(par.slice(last));
     html.push("<p>" + out + "</p>");
   });
-  const words = count.known + count.learning + count.unknown + count.target;
+  const words = count.known + count.learning + count.unknown + count.rare + count.target;
   const covered = count.known;   // words still being learned do not count as known yet
   return {html:html.join(""), count, words, coverage:words ? covered / words : 1, unknown:[...unk.keys()].sort((a, b) => (vRank(a) < 0 ? 1e9 : vRank(a)) - (vRank(b) < 0 ? 1e9 : vRank(b)))};
 }
@@ -3319,11 +3362,11 @@ async function vGenerate(){
   try{
     await vocabLoad();
     const targets = vNextWords(4);
-    const j = await askJSON(vPassagePrompt(topic, targets));
+    const j = parseJSON((await sampleFn(vPassagePrompt(topic, targets), {maxTokens:2500})).text);
     if(!j || !j.text) throw {message:"Claude returned no passage."};
     vstate.read = {title:String(j.title || topic).slice(0, 120), text:String(j.text).slice(0, 4000), targets:new Set(targets), generated:true, qs:null, answers:[], graded:null};
     vReadAnalyse();
-  }catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not write a passage" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  }catch(e){ vFail(e, "Could not write a passage", vGenerate); }
   vstate.busy = ""; renderVocab();
 }
 function vReadAnalyse(){ const r = vstate.read; r.an = vAnalyze(r.text, r.targets); }
@@ -3358,15 +3401,15 @@ async function vSheetOpen(el){
   draw(w, null, !!sampleFn, sampleFn ? "" : "Add your Claude API key in Settings to see the meaning. You can still add the word to your learning list.");
   if(!sampleFn) return;
   try{
-    const j = await askJSON(`Explain the word "${w}" as used in this sentence from a news-style text: "${ctx}"
+    const j = parseJSON((await sampleFn(`Explain the word "${w}" as used in this sentence from a news-style text: "${ctx}"
 Give: w (the base form, lowercase), ipa (General American IPA between slashes), pos, meaning (plain English, at most 18 words, for THIS context), col (3 short common collocations containing the word), ex (a different natural news-style sentence, 14 to 24 words, containing the word), cefr (B1, B2, C1 or C2).
-Reply with JSON only: {"w":"...","ipa":"/.../","pos":"...","meaning":"...","col":["..."],"ex":"...","cefr":"B2"}`);
+Reply with JSON only: {"w":"...","ipa":"/.../","pos":"...","meaning":"...","col":["..."],"ex":"...","cefr":"B2"}`, {maxTokens:1200})).text);
     const p = vCardFrom(j);
     if(!p) throw {message:"No definition returned."};
     VC[p[0]] = p[1]; vcSave();
     el.dataset.b = p[0];
     if($("#v-sheet")) draw(p[0], p[1]);
-  }catch(e){ if($("#v-sheet")) draw(w, null, false, aiError(e).replace("Your partner didn't answer", "No definition")); }
+  }catch(e){ if($("#v-sheet")) draw(w, null, false, vErrText(e, "Could not look up the word")); }
 }
 function showVToast(msg){
   let t = $("#v-toast"); if(!t){ t = document.createElement("div"); t.id = "v-toast"; t.className = "v-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
@@ -3392,20 +3435,20 @@ Reply with JSON only: {"results":[{"score":2,"comment":"..."}],"overall":80,"adv
 }
 async function vQuestions(){
   const r = vstate.read; vstate.busy = "Writing questions…"; vstate.err = ""; renderVocab();
-  try{ const j = await askJSON(vQuestionsPrompt(r.text)); r.qs = arr(j && j.questions).map(String).slice(0, 4); if(!r.qs.length) throw {message:"No questions returned."}; r.answers = r.qs.map(() => ""); }
-  catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not write questions" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  try{ const j = parseJSON((await sampleFn(vQuestionsPrompt(r.text), {maxTokens:1500})).text); r.qs = arr(j && j.questions).map(String).slice(0, 4); if(!r.qs.length) throw {message:"No questions returned."}; r.answers = r.qs.map(() => ""); }
+  catch(e){ vFail(e, "Could not write questions", vQuestions); }
   vstate.busy = ""; renderVocab();
 }
 async function vGrade(){
   const r = vstate.read;
   vstate.busy = "Grading your answers…"; vstate.err = ""; renderVocab();
   try{
-    const j = await askJSON(vGradePrompt(r.text, r.qs, r.answers));
+    const j = parseJSON((await sampleFn(vGradePrompt(r.text, r.qs, r.answers), {maxTokens:2500})).text);
     const res = arr(j && j.results).slice(0, r.qs.length).map(x => ({score:Math.max(0, Math.min(2, +x.score || 0)), comment:String(x.comment || "").slice(0, 300)}));
     if(res.length !== r.qs.length) throw {message:"Incomplete grading."};
     r.graded = {res, overall:Math.max(0, Math.min(100, Math.round(+j.overall || 0))), advice:String(j.advice || "").slice(0, 300)};
     const v = VS(); v.reads.push({at:Date.now(), cov:Math.round(r.an.coverage * 100), words:r.an.words, q:r.graded.overall, gen:!!r.generated}); v.reads = v.reads.slice(-60); persist();
-  }catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not grade" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  }catch(e){ vFail(e, "Could not grade your answers", vGrade); }
   vstate.busy = ""; renderVocab();
 }
 function vReadPane(pane){
@@ -3426,10 +3469,11 @@ function vReadPane(pane){
   const an = r.an, pct = Math.round(an.coverage * 100), unk = an.unknown;
   const msg = pct >= 98 ? "Very comfortable." : pct >= 95 ? "Comfortable: you can read this without a dictionary." : pct >= 90 ? "Readable, with some effort." : "Hard: many words are new.";
   pane.innerHTML = `<section class="panel">
-    <div class="row" style="margin-top:0"><h2 class="h3" style="margin:0">${esc(r.title)}</h2><span class="spacer"></span><button class="btn ghost" id="vr-new">New text</button></div>
-    <div class="v-cov"><div class="v-covnum">${pct}%</div><div><b>of the words are known</b><br><span class="muted">${esc(msg)} ${an.words.toLocaleString("en-US")} words${an.count.learning ? ", " + an.count.learning + " in your learning list" : ""}, ${unk.length} new.</span></div></div>
+    <div class="row" style="margin-top:0"><h2 class="h3" style="margin:0">${esc(r.title)}</h2><span class="spacer"></span><button class="btn ghost" id="vr-new">${r.news ? "Back to articles" : "New text"}</button></div>
+    ${r.news ? `<p class="muted" style="margin:6px 0 0">${esc(r.news.source)}${r.news.date ? " · " + esc(r.news.date) : ""}</p><p class="v-note" style="margin-top:8px">This is a condensed summary written by Claude, not the full article.${r.news.url ? ` <a href="${esc(r.news.url)}" target="_blank" rel="noopener noreferrer">Read the original ↗</a>` : ""}${r.news.verified === false ? " (The link was not confirmed by the search; check it before relying on it.)" : ""}</p>` : ""}
+    <div class="v-cov"><div class="v-covnum">${pct}%</div><div><b>of the words are known</b><br><span class="muted">${esc(msg)} ${an.words.toLocaleString("en-US")} words, ${unk.length} new${an.count.rare ? " (" + an.count.rare + " advanced)" : ""}${an.count.learning ? ", " + an.count.learning + " in your learning list" : ""}.</span></div></div>
     <div class="v-prog" aria-hidden="true"><span style="width:${pct}%"></span></div>
-    <p class="v-legend"><span class="vw unknown">new</span><span class="vw learning">learning</span>${r.targets ? '<span class="vw target">target</span>' : ""}<span>tap a highlighted word</span></p>
+    <p class="v-legend"><span class="vw unknown">new</span><span class="vw rare">advanced</span><span class="vw learning">learning</span>${r.targets ? '<span class="vw target">target</span>' : ""}<span>tap a highlighted word</span></p>
     <div class="v-text" lang="en">${an.html}</div>
     ${unk.length ? `<div class="row"><button class="btn primary" id="vr-addall">Add all ${unk.length} new words to learning</button></div>` : ""}
   </section>
@@ -3449,6 +3493,84 @@ function vReadPane(pane){
     const g = r.graded;
     q.innerHTML = `<h2 class="h3">Your result</h2><p class="done-score" style="margin:6px 0">${g.overall} / 100</p>${r.qs.map((x, i) => `<div class="v-res s${g.res[i].score}"><b>${i + 1}. ${esc(x)}</b><p style="margin:4px 0">Your answer: ${esc(r.answers[i] || "(none)")}</p><p class="muted" style="margin:0">${["Not quite", "Partly right", "Right"][g.res[i].score]}. ${esc(g.res[i].comment)}</p></div>`).join("")}${g.advice ? `<p style="margin-top:12px">${esc(g.advice)}</p>` : ""}`;
   }
+}
+
+/* ---- news reading: Claude + web search finds real articles; the reader works like Read ---- */
+const VNEWS_LS = "framework-english-vocab-news-v1";
+const VNEWS_TOPICS = ["Trending today", "Business and economy", "Politics and world affairs", "Technology and AI", "Science and health", "Climate and energy", "Culture and arts", "Work and careers"];
+const WEB_SEARCH_TOOL = {type:"web_search_20250305", name:"web_search", max_uses:5};
+function vNewsPrompt(topic, days){
+  const sub = topic === "Trending today" ? "the biggest news stories right now (any topic)" : "this topic: " + topic;
+  return `Use web search to find 3 English-language news articles or long-form features published in the last ${days} days about ${sub}. Prefer reputable outlets whose writing is rich in advanced (C1 and C2) vocabulary: precise verbs, abstract nouns, collocations, idiom and hedging language (for example The Economist, The Guardian, Financial Times, BBC, Reuters, The Atlantic). Choose pages whose text is readable without a subscription where possible.
+For each article return:
+- title: as published
+- source: the outlet
+- date: YYYY-MM-DD if known
+- url: exactly as found by the search. Never invent or edit a URL.
+- summary: a condensed retelling of the article, 160 to 200 words, in your own words but keeping its most distinctive advanced vocabulary, with at most two direct quotes of up to 25 words each. Do not reproduce the article.
+- why: one sentence naming 3 to 5 advanced words or phrases that the article uses.
+Reply with JSON only, nothing else: {"articles":[{"title":"","source":"","date":"","url":"","summary":"","why":""}]}`;
+}
+/* One request with the server-side web search tool. A long search can end with pause_turn: continue up to 3 times.
+   Returns {text, urls:Map(url -> title)} where urls are the real search results (used to reject invented links). */
+async function claudeSearch(prompt, maxTokens){
+  const messages = [{role:"user", content:prompt}], urls = new Map();
+  let text = "";
+  for(let turn = 0; turn < 4; turn++){
+    const r = await claudeCall(prompt, {messages, maxTokens, tools:[WEB_SEARCH_TOOL]});
+    arr(r.content).forEach(b => { if(b.type === "web_search_tool_result") arr(b.content).forEach(x => { if(x && x.url) urls.set(x.url, x.title || ""); }); });
+    text = r.text;
+    if(r.stop !== "pause_turn") break;
+    messages.push({role:"assistant", content:r.content});
+  }
+  return {text, urls};
+}
+const vNorm = u => String(u || "").replace(/^https?:\/\/(www\.)?/i, "").replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
+function vNewsParse(text, urls){
+  const known = new Set([...urls.keys()].map(vNorm));
+  let list = [];
+  try{ list = arr(parseJSON(text).articles); }catch(e){ list = vObjects(text).filter(x => x && x.title && x.summary); }
+  return list.map(a => ({
+    title:String(a.title || "").slice(0, 200), source:String(a.source || "").slice(0, 80), date:String(a.date || "").slice(0, 10),
+    url:/^https?:\/\//i.test(String(a.url || "")) ? String(a.url).slice(0, 500) : "", summary:String(a.summary || "").slice(0, 2500), why:String(a.why || "").slice(0, 300),
+  })).filter(a => a.title && a.summary.split(/\s+/).length >= 40).map(a => Object.assign(a, {verified:!!a.url && known.has(vNorm(a.url))})).slice(0, 4);
+}
+async function vNewsSearch(){
+  if(!sampleFn){ vstate.err = aiError({code:"no_key"}); return renderVocab(); }
+  const custom = (($("#vn-custom") || {}).value || "").trim().slice(0, 80), topic = custom || ($("#vn-topic") || {}).value || VNEWS_TOPICS[0];
+  vstate.busy = "Searching the news for “" + topic + "”… this can take up to a minute."; vstate.err = ""; vstate.retry = null; renderVocab();
+  try{
+    await vocabLoad();
+    let res = await claudeSearch(vNewsPrompt(topic, 14), 6000), arts = vNewsParse(res.text, res.urls);
+    if(!arts.length){ res = await claudeSearch(vNewsPrompt(topic, 60), 6000); arts = vNewsParse(res.text, res.urls); }
+    if(!arts.length) throw {code:"news", message:"The search found no readable articles. Try another topic."};
+    vstate.news = {at:Date.now(), topic, articles:arts};
+    lsSet(VNEWS_LS, vstate.news);
+  }catch(e){ vFail(e, "Could not find articles", vNewsSearch); }
+  vstate.busy = ""; renderVocab();
+}
+function vNewsOpen(i){
+  const a = vstate.news.articles[i];
+  vstate.read = {title:a.title, text:a.summary, targets:null, generated:false, news:{source:a.source, date:a.date, url:a.url, why:a.why, verified:a.verified}, qs:null, answers:[], graded:null};
+  vReadAnalyse(); vstate.err = ""; renderVocab(); window.scrollTo({top:0});
+}
+function vNewsPane(pane){
+  if(!vstate.news){ const s = lsGet(VNEWS_LS); if(s && Array.isArray(s.articles)) vstate.news = s; }
+  const n = vstate.news, ago = n ? Math.max(1, Math.round((Date.now() - n.at) / 60000)) : 0;
+  pane.innerHTML = `<section class="panel"><h2 class="h3">News with advanced vocabulary</h2>
+    <p class="muted" style="margin:6px 0 12px">Claude searches the web for recent articles and features rich in C1 and C2 vocabulary. You read a condensed version here, learn words as you tap them, and open the original article from the link.</p>
+    <label class="lbl" for="vn-topic">Topic</label><select id="vn-topic" class="field">${VNEWS_TOPICS.map(t => `<option${n && n.topic === t ? " selected" : ""}>${t}</option>`).join("")}</select>
+    <label class="lbl" for="vn-custom" style="margin-top:12px">Or type your own topic</label><input id="vn-custom" class="field" maxlength="80" placeholder="e.g. central banks, space exploration" autocomplete="off">
+    <div class="row"><button class="btn primary" id="vn-go"${sampleFn ? "" : " disabled"}>${n ? "Search again" : "Find articles"}</button></div>
+    ${sampleFn ? '<p class="muted" style="margin:10px 0 0;font-size:13px">Uses the Claude web search tool with your API key (a search costs a little more than a normal request).</p>' : '<p class="v-note">Needs your Claude API key. Add it in <a href="#settings">Settings</a>.</p>'}
+  </section>
+  ${n ? `<p class="muted" style="margin:0 0 -8px">${esc(n.topic)} · found ${ago < 90 ? ago + " min" : Math.round(ago / 60) + " h"} ago</p>${n.articles.map((a, i) => `<section class="panel v-news">
+    <h3 class="h3" style="margin:0 0 4px">${esc(a.title)}</h3>
+    <p class="muted" style="margin:0 0 8px">${esc(a.source)}${a.date ? " · " + esc(a.date) : ""}${a.verified ? "" : " · link not confirmed by the search"}</p>
+    ${a.why ? `<p style="margin:0 0 12px">${esc(a.why)}</p>` : ""}
+    <div class="row" style="margin-top:0"><button class="btn primary" data-vnews="${i}">Read &amp; learn</button>${a.url ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Open original ↗</a>` : ""}</div></section>`).join("")}` : ""}`;
+  $("#vn-go", pane).onclick = vNewsSearch;
+  pane.querySelectorAll("[data-vnews]").forEach(b => b.onclick = () => vNewsOpen(+b.dataset.vnews));
 }
 
 /* ---- overview, backup, page ---- */
@@ -3515,27 +3637,28 @@ function vHomePane(pane){
     <div class="row" style="margin-top:0"><button class="btn" id="vh-export">Export JSON</button><button class="btn" id="vh-import">Import JSON</button><input type="file" id="vh-file" accept="application/json,.json" hidden></div></section>
   <p class="muted v-credit">Word ranking: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> (CC BY-SA 4.0), filtered with WordNet 3.0.</p>`;
   $("#vh-test", pane).onclick = () => { if(l && !confirm("Retake the level test? Your words and progress are kept.")) return; vtBegin(); };
-  $("#vh-learn", pane).onclick = () => { vstate.tab = "learn"; renderVocab(); };
-  const p = $("#vh-prac", pane); if(p) p.onclick = () => { vstate.tab = "practise"; vstate.quiz = null; renderVocab(); };
-  $("#vh-read", pane).onclick = () => { vstate.tab = "read"; renderVocab(); };
+  $("#vh-learn", pane).onclick = () => { vGoTab("learn"); renderVocab(); };
+  const p = $("#vh-prac", pane); if(p) p.onclick = () => { vGoTab("practise"); vstate.quiz = null; renderVocab(); };
+  $("#vh-read", pane).onclick = () => { vGoTab("read"); renderVocab(); };
   $("#vh-export", pane).onclick = vExport;
   $("#vh-import", pane).onclick = () => $("#vh-file", pane).click();
   $("#vh-file", pane).onchange = e => { if(e.target.files[0]) vImport(e.target.files[0]); e.target.value = ""; };
 }
-document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-vocab-quiz]")){ vstate.tab = "practise"; vstate.quiz = null; } });
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-vocab-quiz]")){ vGoTab("practise"); vstate.quiz = null; } });
 function renderVocab(){
   setNav("vocab");
   app.innerHTML = `
   <header class="page-head"><p class="eyebrow">Vocabulary</p><h1>Read any text with confidence</h1>
   <p class="lede">Find your level, learn the most useful words above it, and read news with words you know. Words you've learned are tracked and never repeated as new.</p></header>
-  <div class="tabs" role="tablist">${[["home", "Overview"], ["learn", "Learn"], ["read", "Read"], ["practise", "Practise"]].map(([k, l], i) => `<button role="tab" aria-selected="${vstate.tab === k && !vstate.test && !vstate.testResult}" data-vtab="${k}"><span>${i + 1}</span>${l}${k === "practise" && vDue().length ? ` <span class="pill due">${vDue().length}</span>` : ""}</button>`).join("")}</div>
-  ${vstate.err ? `<p class="v-note" role="alert" style="margin:0">${esc(vstate.err)}</p>` : ""}
+  <div class="tabs v-tabs" role="tablist">${[["home", "Overview"], ["learn", "Learn"], ["read", "Read"], ["news", "News"], ["practise", "Practise"]].map(([k, l]) => `<button role="tab" aria-selected="${vstate.tab === k && !vstate.test && !vstate.testResult}" data-vtab="${k}">${l}${k === "practise" && vDue().length ? ` <span class="pill due">${vDue().length}</span>` : ""}</button>`).join("")}</div>
+  ${vstate.err ? `<div class="v-note" role="alert" style="margin:0"><p style="margin:0">${esc(vstate.err)}</p>${vstate.retry ? '<p style="margin:8px 0 0"><button class="btn" id="v-retry">Try again</button></p>' : ""}</div>` : ""}
   <div id="vpane" class="stack"></div>`;
   app.querySelectorAll("[data-vtab]").forEach(b => b.onclick = () => {
-    vstate.tab = b.dataset.vtab; vstate.test = null; vstate.testResult = null; vstate.err = "";
+    vGoTab(b.dataset.vtab); vstate.test = null; vstate.testResult = null; vstate.err = "";
     if(vstate.tab === "practise" && vstate.quiz && vstate.quiz.qs && vstate.quiz.i >= vstate.quiz.qs.length) vstate.quiz = null;
     renderVocab();
   });
+  const rb = $("#v-retry"); if(rb) rb.onclick = () => { const f = vstate.retry; vstate.err = ""; vstate.retry = null; if(f) f(); };
   const pane = $("#vpane");
   if(vstate.busy){ pane.innerHTML = `<section class="panel"><p class="v-wait">${esc(vstate.busy)}</p></section>`; return; }
   if(vstate.test) vtView(pane);
@@ -3545,6 +3668,7 @@ function renderVocab(){
     else { pane.innerHTML = '<section class="panel"><p class="v-wait">Loading the word list…</p></section>'; vocabLoad().then(() => { if(vstate.tab === "learn") renderVocab(); }).catch(() => { pane.innerHTML = '<section class="panel"><p class="v-note">The word list could not be loaded. Check your connection and reload.</p></section>'; }); }
   }
   else if(vstate.tab === "read") vReadPane(pane);
+  else if(vstate.tab === "news") { if(vstate.read) vReadPane(pane); else vNewsPane(pane); }
   else if(vstate.tab === "practise") vQuizPane(pane);
   else vHomePane(pane);
   wireSpeak(app);

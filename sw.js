@@ -1,6 +1,6 @@
 /* Fluent at Work service worker: keeps the app shell available offline.
    Bump CACHE when you publish a new version. */
-const CACHE = "framework-english-v7";
+const CACHE = "framework-english-v8";
 const SHELL = ["./", "./index.html", "./vocab-data.json", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
 
 self.addEventListener("install", e => {

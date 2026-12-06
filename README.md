@@ -16,10 +16,11 @@ Open **More → Vocabulary** (or the Vocabulary tile on Home).
 - **Level test**: about 48 single words from common to rare, adaptive across 1,000-word frequency bands, with made-up words to correct for guessing. It estimates your vocabulary size (about 1k to 18k words), your level and the approximate share of a news article you would understand. Retake it any time.
 - **Learn**: lessons of 8 words taken from the frequency list starting just above your level. Each card has IPA, a meaning for news and general writing, collocations, a news-style sentence and audio (your phone's voice). "I already know it" skips a word for good.
 - **Read**: paste an article, or have Claude write a short news passage from words you mostly know plus a few new ones. Words you don't know are highlighted, with the share of known words. Tap a word for its meaning in context and add it to your list. Then answer four comprehension questions, graded by Claude.
+- **News**: pick a topic (or "Trending today") and Claude searches the web for recent articles and features rich in C1/C2 vocabulary (Claude web search tool). You get the real title, source, date and link, a condensed summary to read here (not the full article) and an "Open original" link. In the reader, advanced words are highlighted separately from other new words; tap any word to learn it in place, add it to learning or mark it known. Comprehension questions are optional. Needs a Claude API key with web search enabled for your organisation (console.anthropic.com).
 - **Practise**: spaced review of the words you are learning: type the word, meaning in context, collocation. A couple of known words are spot-checked each round; a miss puts a word back into learning.
 - **Statuses**: new, learning, known, mastered. Known and mastered words are never shown as new again. Back up or restore progress with **Export JSON / Import JSON** (merging never deletes).
 
-Word cards, passages, questions and grading use your Claude API key (Settings). The level test, the reading highlights, the quizzes and the review of cards already made work without it.
+Word cards, passages, news search, questions and grading use your Claude API key (Settings). If a request fails, the app shows the API's own error message and a Try again button. The level test, the reading highlights, the quizzes and the review of cards already made work without it.
 
 ### Word list data
 
