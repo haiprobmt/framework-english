@@ -1,7 +1,7 @@
 /* Fluent at Work service worker: keeps the app shell available offline.
    Bump CACHE when you publish a new version. */
-const CACHE = "framework-english-v6";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
+const CACHE = "framework-english-v7";
+const SHELL = ["./", "./index.html", "./vocab-data.json", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

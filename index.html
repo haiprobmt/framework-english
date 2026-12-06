@@ -589,6 +589,52 @@ q{font-family:var(--frame);font-style:italic}
   .tabbar .badge{position:absolute;top:0;left:calc(50% + 8px)}
 }
 
+
+/* vocabulary section */
+.v-test{text-align:center}
+.v-prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.v-prog span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.v-testword{font:700 40px/1.2 var(--display);margin:30px 0 8px;word-break:break-word}
+.v-yn{display:flex;gap:10px;flex-wrap:wrap}
+.v-test .v-yn{justify-content:center}
+.v-test .v-yn .btn{min-width:140px;justify-content:center;padding:14px 20px}
+.v-level{margin:0;font:600 17px/1.3 var(--body);color:var(--accent)}
+.v-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,var(--surface));color:var(--ink);font-size:14.5px}
+.v-wait{margin:0;color:var(--muted)}
+.v-bars{display:flex;align-items:flex-end;gap:3px;height:96px;margin:16px 0 4px}
+.v-bar{flex:1;height:var(--h);min-height:2px;background:var(--accent);border-radius:3px 3px 0 0;opacity:.85}
+.v-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.v-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.v-stats div{background:color-mix(in srgb,var(--muted) 8%,transparent);border-radius:12px;padding:10px 4px}
+.v-stats b{display:block;font:700 24px/1.1 var(--display)}
+.v-stats span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.v-spark{display:flex;align-items:flex-end;gap:8px;height:84px}
+.v-sp{flex:1;height:var(--h);min-height:22px;background:color-mix(in srgb,var(--s4) 70%,transparent);border-radius:6px 6px 0 0;display:flex;justify-content:center;align-items:flex-start}
+.v-sp i{font:600 11px/1 var(--body);font-style:normal;color:var(--ink);margin-top:4px}
+.v-credit{font-size:12.5px;margin:0}
+.v-card{padding:2px 0}
+.v-word{font:700 34px/1.15 var(--display);margin:0 0 4px;word-break:break-word}
+.v-sub{margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v-ipa{font-family:var(--ipa);color:var(--muted)}
+.v-m{font:500 18px/1.45 var(--body);margin:14px 0 0}
+.v-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.v-chip{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:14.5px}
+.v-ex{margin:0 0 8px}
+.v-cov{display:flex;gap:14px;align-items:center;margin:14px 0 10px}
+.v-covnum{font:700 38px/1 var(--display);color:var(--accent)}
+.v-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin:12px 0}
+.v-text{font:400 18px/1.75 var(--frame)}
+.v-text p{margin:0 0 14px}
+.vw{border-radius:4px}
+.vw.unknown{background:color-mix(in srgb,var(--s4) 30%,transparent);border-bottom:2px solid var(--s4);cursor:pointer;padding:0 1px}
+.vw.target{background:color-mix(in srgb,var(--s0) 24%,transparent);border-bottom:2px solid var(--s0);cursor:pointer;padding:0 1px}
+.vw.learning{border-bottom:2px dotted var(--s2);cursor:pointer}
+.v-res{border-left:4px solid var(--line);padding:6px 12px;margin-top:12px}
+.v-res.s2{border-color:var(--good)}.v-res.s1{border-color:var(--warn)}.v-res.s0{border-color:var(--bad)}
+.v-sheetcard{max-height:86vh;overflow:auto}
+.v-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-size:14.5px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
+.v-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){ .v-testword{font-size:34px} }
 </style>
 </head>
 <body>
@@ -600,6 +646,7 @@ q{font-family:var(--frame);font-style:italic}
     <a href="#partner" data-nav="partner">AI partner</a>
     <a href="#phrases" data-nav="phrases">Phrases</a>
     <a href="#natural" data-nav="natural">Natural English</a>
+    <a href="#vocab" data-nav="vocab">Vocabulary <span class="badge" id="vocab-badge"></span></a>
     <a href="#review" data-nav="review">Review <span class="badge" id="due-badge"></span></a>
     <a href="#radar" data-nav="radar">Repetition radar</a>
     <a href="#settings" data-nav="settings">Settings</a>
@@ -629,6 +676,7 @@ q{font-family:var(--frame);font-style:italic}
   <div class="sheet-card" role="dialog" aria-label="More">
     <div class="sheet-grip" aria-hidden="true"></div>
     <ul class="sheet-list">
+      <li><a href="#vocab" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 8 6l5 12M5 14h6"/><path d="M16 8h5M16 12h5M16 16h5"/></svg>Vocabulary</a></li>
       <li><a href="#frames" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/><path d="M7 17h3"/></svg>Frame cards</a></li>
       <li><a href="#review" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>Review<span class="end" id="sheet-due"></span></a></li>
       <li><a href="#radar" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Repetition radar</a></li>
@@ -864,7 +912,8 @@ function normalize(x){
     attempts:Array.isArray(x.attempts) ? x.attempts.filter(a => a && typeof a.text === "string" && typeof a.card === "string").slice(-80) : [],
     partner:Array.isArray(x.partner) ? x.partner.filter(s => s && typeof s === "object").slice(-20) : [],
     phr:(x.phr && typeof x.phr === "object" && !Array.isArray(x.phr)) ? x.phr : {},
-    nat:(x.nat && typeof x.nat === "object" && !Array.isArray(x.nat)) ? x.nat : {}};
+    nat:(x.nat && typeof x.nat === "object" && !Array.isArray(x.nat)) ? x.nat : {},
+    vocab:(x.vocab && typeof x.vocab === "object" && !Array.isArray(x.vocab)) ? x.vocab : {}};
 }
 function lsGet(k){ try{ const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -923,7 +972,7 @@ async function initDb(){
 }
 /* initSample is defined with the Claude API code below */
 
-const ICONS = {"chat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>", "frame": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 9h10M7 13h6\"/><path d=\"M7 17h3\"/></svg>", "book": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 19V5\"/><path d=\"M9 7h6M9 11h6\"/></svg>", "quote": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/></svg>"};
+const ICONS = {"vocab": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 18 8 6l5 12M5 14h6\"/><path d=\"M16 8h5M16 12h5M16 16h5\"/></svg>", "chat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h.01M12 11h.01M15.5 11h.01\"/></svg>", "frame": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 9h10M7 13h6\"/><path d=\"M7 17h3\"/></svg>", "book": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 19V5\"/><path d=\"M9 7h6M9 11h6\"/></svg>", "quote": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/></svg>"};
 /* ---------------- helpers ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -976,10 +1025,10 @@ function status(c){
 const dueCards = () => CARDS.filter(c => { const p = P(c); return p.box > 0 && p.due <= Date.now(); });
 function setNav(which){
   document.querySelectorAll("[data-nav]").forEach(a => { if(a.dataset.nav === which) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  const tabWhich = ["library", "partner", "phrases", "natural"].includes(which) ? which : ["review", "radar", "settings"].includes(which) ? "more" : "library";
+  const tabWhich = ["library", "partner", "phrases", "natural"].includes(which) ? which : ["review", "radar", "settings", "vocab"].includes(which) ? "more" : "library";
   document.querySelectorAll("[data-tab-nav]").forEach(a => { if(a.dataset.tabNav === tabWhich) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const n = dueCards().length;
-  const all = n + (typeof phrDue === "function" ? phrDue().length + natDue().length : 0);
+  const all = n + (typeof phrDue === "function" ? phrDue().length + natDue().length + vDue().length : 0);
   $("#due-badge").textContent = n ? String(n) : "";
   const mb = $("#more-badge"); if(mb) mb.textContent = n ? String(n) : "";
   const sd = $("#sheet-due"); if(sd) sd.textContent = all ? all + " due" : "";
@@ -1114,15 +1163,15 @@ function secTile(href, icon, color, title, sub, note, pct){
 }
 function renderLibrary(){
   setNav("library");
-  const due = dueCards(), pd = phrDue(), nd = natDue();
-  const total = due.length + pd.length + nd.length;
+  const due = dueCards(), pd = phrDue(), nd = natDue(), vd = vDue();
+  const total = due.length + pd.length + nd.length + vd.length;
   const practised = CARDS.filter(c => P(c).practised > 0).length;
   const next = due[0] || CARDS.find(c => !P(c).practised) || CARDS[0];
   const hr = new Date().getHours();
   const hello = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
-  const parts = [due.length ? `${due.length} frame card${due.length > 1 ? "s" : ""}` : "", pd.length ? `${pd.length} phrase${pd.length > 1 ? "s" : ""}` : "", nd.length ? `${nd.length} natural pattern${nd.length > 1 ? "s" : ""}` : ""].filter(Boolean);
-  const go = due.length ? cardHref(due[0]) : pd.length ? "#phrases" : nd.length ? "#natural" : "#partner";
-  const goAttr = !due.length && pd.length ? " data-phr-quiz" : !due.length && !pd.length && nd.length ? " data-nat-quiz" : "";
+  const parts = [due.length ? `${due.length} frame card${due.length > 1 ? "s" : ""}` : "", pd.length ? `${pd.length} phrase${pd.length > 1 ? "s" : ""}` : "", nd.length ? `${nd.length} natural pattern${nd.length > 1 ? "s" : ""}` : "", vd.length ? `${vd.length} vocabulary word${vd.length > 1 ? "s" : ""}` : ""].filter(Boolean);
+  const go = due.length ? cardHref(due[0]) : pd.length ? "#phrases" : nd.length ? "#natural" : vd.length ? "#vocab" : "#partner";
+  const goAttr = !due.length && pd.length ? " data-phr-quiz" : !due.length && !pd.length && nd.length ? " data-nat-quiz" : !due.length && !pd.length && !nd.length && vd.length ? " data-vocab-quiz" : "";
   const phrM = PHR.filter(isMastered).length, natM = NAT.filter(natMastered).length, talks = S.partner.length;
   app.innerHTML = `
   <header class="home-head"><p class="eyebrow">${hello}</p><h1>What would you like to practise?</h1></header>
@@ -1135,6 +1184,7 @@ function renderLibrary(){
     ${secTile("#frames", ICONS.frame, "--s3", "Frame cards", `${CARDS.length} structures for meetings, talks and emails`, `${practised} of ${CARDS.length} practised`, Math.round(100 * practised / CARDS.length))}
     ${secTile("#phrases", ICONS.book, "--s1", "Phrases", `${PHR.length} collocations and phrasal verbs, B1–C2`, `${phrM} mastered`, Math.round(100 * phrM / PHR.length))}
     ${secTile("#natural", ICONS.quote, "--s2", "Natural English", `${NAT.length} phrases native speakers use`, `${natM} mastered`, Math.round(100 * natM / NAT.length))}
+    ${secTile("#vocab", ICONS.vocab, "--s4", "Vocabulary", "Level test, word path and news reading", vocabNote(), null)}
   </section>
   <section class="home-cont"><h2 class="h3">Continue with</h2><ul class="tiles">${tile(next)}</ul></section>`;
 }
@@ -2007,7 +2057,7 @@ function renderPhrases(){
   const items = phrFiltered();
   const due = phrDue().length;
   app.innerHTML = `
-  <header class="page-head"><p class="eyebrow">Vocabulary · B1 to C2</p><h1>Collocations & phrasal verbs</h1>
+  <header class="page-head"><p class="eyebrow">Phrases · B1 to C2</p><h1>Collocations & phrasal verbs</h1>
   <p class="lede">Words that native speakers put together. Learn them in work sentences, test yourself, then use them in your own words. Phrases you miss come back sooner.</p></header>
   <section class="panel">
     <div class="lv-row" role="radiogroup" aria-label="Level">${LEVELS.map(lv => { const all = PHR.filter(p => p.lv === lv), done = all.filter(isMastered).length; return `<button class="lv-chip${lv === phrState.lv ? " on" : ""}" role="radio" aria-checked="${lv === phrState.lv}" data-lv="${lv}"><span class="lv-big">${lv}</span><span class="lv-sub">${LEVEL_NOTE[lv]}</span><span class="lv-bar"><span style="width:${Math.round(100 * done / all.length)}%"></span></span><span class="lv-sub">${done} / ${all.length} mastered</span></button>`; }).join("")}</div>
@@ -2871,6 +2921,636 @@ document.addEventListener("click", e => {
 });
 
 /* ---------------- routing + boot ---------------- */
+/* ---------------- vocabulary: level test, word path, reading, practice ---------------- */
+/* Word ranking: vocab-data.json (wordfreq English list, CC BY-SA 4.0; see README). Word cards come from Claude
+   on demand and are cached on this phone. Progress lives in S.vocab (saved with the rest of the app state). */
+const VOC_CARDS_LS = "framework-english-vocab-cards-v1";
+const VBAND = 1000, VMAXBAND = 18;
+const VCOVER = [[0, .55], [1000, .80], [2000, .87], [3000, .91], [4000, .93], [6000, .95], [8000, .97], [12000, .98], [18000, .99]];
+let VW = null, vwLoading = null;
+let VC = (() => { const c = lsGet(VOC_CARDS_LS); return c && typeof c === "object" && !Array.isArray(c) ? c : {}; })();
+const vcSave = () => lsSet(VOC_CARDS_LS, VC);
+const vstate = {tab:"home", test:null, testResult:null, lesson:null, read:null, quiz:null, busy:"", err:"", sheet:null};
+
+function VS(){
+  const v = S.vocab = (S.vocab && typeof S.vocab === "object" && !Array.isArray(S.vocab)) ? S.vocab : {};
+  if(!v.w || typeof v.w !== "object" || Array.isArray(v.w)) v.w = {};     // word -> {s:"k"|"l"|"m", b:box, d:due, r:right, x:wrong, t:updated}
+  if(!Array.isArray(v.tests)) v.tests = [];
+  if(!Array.isArray(v.reads)) v.reads = [];
+  if(v.level && typeof v.level !== "object") v.level = null;
+  return v;
+}
+function vocabLoad(){
+  if(VW) return Promise.resolve(VW);
+  if(!vwLoading) vwLoading = fetch("vocab-data.json").then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(d => {
+    const words = String(d.words).split(" ");
+    VW = {words, rank:new Map(words.map((w, i) => [w, i])), non:String(d.nonwords).split(" ")};
+    return VW;
+  }).catch(e => { vwLoading = null; throw e; });
+  return vwLoading;
+}
+const vRank = w => (VW && VW.rank.has(w) ? VW.rank.get(w) : -1);
+const vEntry = w => VS().w[w] || null;
+const vStatus = w => { const e = vEntry(w); return e ? ({k:"known", l:"learning", m:"mastered"}[e.s] || "new") : "new"; };
+function vSet(w, s, extra){
+  const e = VS().w[w] || {b:0, d:0, r:0, x:0};
+  e.s = s; Object.assign(e, extra || {}); e.t = Date.now();
+  VS().w[w] = e;
+  return e;
+}
+const vDue = () => { const now = Date.now(), w = VS().w; return Object.keys(w).filter(k => (w[k].s === "l" || w[k].s === "m") && (w[k].d || 0) <= now); };
+const vCount = () => { const c = {known:0, learning:0, mastered:0}, w = VS().w; Object.keys(w).forEach(k => { const s = w[k].s; if(s === "k") c.known++; else if(s === "l") c.learning++; else if(s === "m") c.mastered++; }); return c; };
+function vMark(word, ok){
+  const e = vEntry(word) || vSet(word, "l", {b:0, d:0});
+  if(ok){ e.r = (e.r || 0) + 1; e.b = Math.min(6, (e.b || 0) + 1); if(e.s !== "k") e.s = e.b >= 4 ? "m" : "l"; }
+  else { e.x = (e.x || 0) + 1; e.b = 1; e.s = "l"; }
+  e.d = Date.now() + INTERVALS[e.b] * DAY; e.t = Date.now();
+  persist();
+}
+const vLevelName = n => n < 2000 ? "A2 · everyday English" : n < 4000 ? "B1 · independent" : n < 6500 ? "B2 · upper-intermediate" : n < 10000 ? "C1 · advanced" : "C2 · near-native";
+function vCoverage(n){
+  for(let i = 1; i < VCOVER.length; i++){ if(n <= VCOVER[i][0]){ const [a, pa] = VCOVER[i - 1], [b, pb] = VCOVER[i]; return pa + (pb - pa) * (n - a) / (b - a); } }
+  return VCOVER[VCOVER.length - 1][1];
+}
+const vKnownLimit = () => { const l = VS().level; return l && l.size ? Math.round(l.size * 0.9) : 3000; };
+const vStartRank = () => { const l = VS().level; return l && l.start != null ? l.start * VBAND : 2000; };
+function vNextWords(n){
+  const out = [];
+  for(let i = vStartRank(); i < VW.words.length && out.length < n; i++){
+    const w = VW.words[i];
+    if(w.length >= 3 && !vEntry(w)) out.push(w);
+  }
+  return out;
+}
+
+/* ---- level test: yes/no with made-up words, adaptive across frequency bands ---- */
+function vtNew(){ return {step:0, steps:6, band:3, visited:[], items:[], i:0, res:[], real:0, nonYes:0, nonTot:0, used:new Set(), knownWords:[]}; }
+function vtItems(t){
+  const lo = t.band * VBAND;
+  const pool = VW.words.slice(lo, lo + VBAND).filter(w => w.length >= 4);
+  const real = shuffle(pool).slice(0, 6).map(w => ({w, real:true}));
+  const non = shuffle(VW.non.filter(w => !t.used.has(w))).slice(0, 2).map(w => { t.used.add(w); return {w, real:false}; });
+  t.visited.push(t.band);
+  return shuffle(real.concat(non));
+}
+function vtNextBand(t, r){
+  let d = r >= 0.67 ? 3 : r >= 0.5 ? 1 : r >= 0.34 ? -1 : -3;
+  let b = Math.max(0, Math.min(VMAXBAND - 1, t.band + d));
+  for(let k = 0; k < VMAXBAND && t.visited.includes(b); k++){ b += d > 0 ? 1 : -1; if(b >= VMAXBAND) b = 0; if(b < 0) b = VMAXBAND - 1; }
+  return b;
+}
+function vtEstimate(t){
+  const fa = t.nonTot ? t.nonYes / t.nonTot : 0;
+  const adj = t.res.map(x => ({b:x.band, p:Math.max(0, Math.min(1, (x.r - fa) / (1 - Math.min(fa, 0.9))))})).sort((a, c) => a.b - c.b);
+  const P = [];
+  for(let b = 0; b < VMAXBAND; b++){
+    const lo = adj[0], hi = adj[adj.length - 1];
+    let p;
+    if(b <= lo.b) p = Math.min(1, lo.p + 0.08 * (lo.b - b));
+    else if(b >= hi.b) p = hi.p * Math.pow(0.6, b - hi.b);
+    else { const a = adj.filter(x => x.b <= b).pop(), c = adj.find(x => x.b >= b); p = a.b === c.b ? a.p : a.p + (c.p - a.p) * (b - a.b) / (c.b - a.b); }
+    P.push(Math.min(p, P.length ? P[P.length - 1] : 1));
+  }
+  const size = Math.round(P.reduce((s, p) => s + p * VBAND, 0) / 100) * 100;
+  const idx = P.findIndex(p => p < 0.85);
+  return {size, start:idx < 0 ? VMAXBAND - 1 : idx, P, fa, reliable:fa <= 0.3 && adj.length >= 3};
+}
+function vtAnswer(know){
+  const t = vstate.test, it = t.items[t.i];
+  if(it.real){ if(know){ t.real++; t.knownWords.push(it.w); } t.stepKnown = (t.stepKnown || 0) + (know ? 1 : 0); }
+  else { t.nonTot++; if(know) t.nonYes++; }
+  t.i++;
+  if(t.i >= t.items.length){
+    const r = (t.stepKnown || 0) / 6;
+    t.res.push({band:t.band, r}); t.stepKnown = 0; t.step++;
+    if(t.step >= t.steps){ return vtFinish(); }
+    t.band = vtNextBand(t, r); t.items = vtItems(t); t.i = 0;
+  }
+  renderVocab();
+}
+function vtFinish(){
+  const t = vstate.test, est = vtEstimate(t), v = VS();
+  t.knownWords.forEach(w => { if(!vEntry(w)) vSet(w, "k", {src:"test"}); });
+  const rec = {at:Date.now(), size:est.size, start:est.start, reliable:est.reliable, fa:Math.round(est.fa * 100) / 100, bands:t.res.map(x => [x.band, Math.round(x.r * 100) / 100])};
+  v.tests.push(rec); v.tests = v.tests.slice(-30);
+  v.level = {size:est.size, start:est.start, at:rec.at};
+  persist();
+  vstate.testResult = {est, rec}; vstate.test = null;
+  renderVocab();
+}
+function vtView(pane){
+  const t = vstate.test, it = t.items[t.i], total = t.steps * 8, done = t.step * 8 + t.i;
+  pane.innerHTML = `<section class="panel v-test">
+    <div class="v-prog" aria-hidden="true"><span style="width:${Math.round(100 * done / total)}%"></span></div>
+    <p class="muted" style="margin:10px 0 0">Word ${done + 1} of about ${total}. Some words are made up: say "not sure" for those.</p>
+    <p class="v-testword" lang="en">${esc(it.w)}</p>
+    <p class="muted" style="margin:0 0 18px;text-align:center">Do you know what this word means?</p>
+    <div class="v-yn"><button class="btn primary" id="vt-yes">I know it</button><button class="btn" id="vt-no">Not sure</button></div>
+    <p class="row" style="margin-top:18px"><button class="btn ghost" id="vt-quit">Stop the test</button></p>
+  </section>`;
+  $("#vt-yes", pane).onclick = () => vtAnswer(true);
+  $("#vt-no", pane).onclick = () => vtAnswer(false);
+  $("#vt-quit", pane).onclick = () => { vstate.test = null; renderVocab(); };
+}
+function vBarsHTML(P){
+  return `<div class="v-bars" role="img" aria-label="Estimated share of words you know in each 1,000-word band">${P.map((p, b) => `<span class="v-bar" style="--h:${Math.round(p * 100)}%" title="${b * 1000 + 1}–${(b + 1) * 1000}: ${Math.round(p * 100)}%"></span>`).join("")}</div><div class="v-axis"><span>most common</span><span>rarer →</span></div>`;
+}
+function vtResultView(pane){
+  const {est, rec} = vstate.testResult, n = rec.size;
+  pane.innerHTML = `<section class="panel">
+    <p class="qtype">Your level</p>
+    <p class="done-score" style="margin-bottom:4px">≈ ${n.toLocaleString("en-US")} words</p>
+    <p class="v-level">${esc(vLevelName(n))}</p>
+    ${est.reliable ? "" : '<p class="v-note">Your answers included several made-up words, or there were too few data points, so treat this as a rough guide. Retake the test when you can.</p>'}
+    ${vBarsHTML(est.P)}
+    <p style="margin:14px 0 0">With this vocabulary you would understand about <b>${Math.round(100 * vCoverage(n))}%</b> of the words in a typical news article. Around 95–98% is comfortable for reading without a dictionary.</p>
+    <p class="muted" style="margin:8px 0 0">Your learning path starts at word ${(est.start * VBAND + 1).toLocaleString("en-US")} of the frequency list. Words you said you know are marked as known and won't come back as new.</p>
+    <div class="row" style="margin-top:16px"><button class="btn primary" id="vr-learn">Start learning →</button><button class="btn" id="vr-home">Overview</button></div>
+  </section>`;
+  $("#vr-learn", pane).onclick = () => { vstate.testResult = null; vstate.tab = "learn"; renderVocab(); };
+  $("#vr-home", pane).onclick = () => { vstate.testResult = null; renderVocab(); };
+}
+
+/* ---- word cards (Claude, cached) ---- */
+function cardsPrompt(words){
+  return `You are a vocabulary tutor for an advanced (C1) learner who wants to read news and general texts without a dictionary. For each word give:
+- ipa: General American IPA between slashes
+- pos: part of speech (noun, verb, adjective, adverb...)
+- meaning: one clear plain-English definition for the most common sense in news and general writing, at most 18 words, not using the word itself
+- col: 3 short, very common collocations that contain the word
+- ex: one natural news-style sentence of 14 to 24 words that contains the word exactly as written
+- cefr: the CEFR level of the word (B1, B2, C1 or C2)
+Words: ${words.join(", ")}
+Reply with JSON only, no other text: {"cards":[{"w":"word","ipa":"/.../","pos":"noun","meaning":"...","col":["...","...","..."],"ex":"...","cefr":"B2"}]}`;
+}
+function vCardFrom(c){
+  const w = String(c && c.w || "").toLowerCase().trim();
+  if(!/^[a-z]{2,}$/.test(w) || !c.meaning) return null;
+  return [w, {ipa:String(c.ipa || "").slice(0, 60), pos:String(c.pos || "").slice(0, 24), meaning:String(c.meaning).slice(0, 220), col:arr(c.col).slice(0, 4).map(x => String(x).slice(0, 60)), ex:String(c.ex || "").slice(0, 300), cefr:String(c.cefr || "").slice(0, 3)}];
+}
+async function vEnsureCards(words){
+  const need = words.filter(w => !VC[w]);
+  for(let i = 0; i < need.length; i += 8){
+    const chunk = need.slice(i, i + 8), j = await askJSON(cardsPrompt(chunk));
+    for(const c of arr(j && j.cards)){ const p = vCardFrom(c); if(p && chunk.includes(p[0])) VC[p[0]] = p[1]; }
+    vcSave();
+  }
+  return words.filter(w => VC[w]);
+}
+const vHighlight = (text, w) => esc(text).replace(new RegExp("\\b(" + reEsc(w) + ")\\b", "i"), "<mark class=\"hl\">$1</mark>");
+function vCardHTML(w, c){
+  return `<div class="v-card">
+    <p class="v-word" lang="en">${esc(w)}</p>
+    <p class="v-sub"><span class="v-ipa">${esc(c.ipa)}</span> <span class="pill k-card">${esc(c.pos)}</span>${c.cefr ? ` <span class="pill new">${esc(c.cefr)}</span>` : ""}</p>
+    ${listenHTML(w, "Listen")}
+    <p class="v-m">${esc(c.meaning)}</p>
+    ${c.col.length ? `<p class="lab" style="margin:14px 0 6px">Collocations</p><p class="v-chips">${c.col.map(x => `<span class="v-chip">${vHighlight(x, w)}</span>`).join("")}</p>` : ""}
+    ${c.ex ? `<p class="lab" style="margin:14px 0 6px">In a news sentence</p><p class="frame-inline v-ex">${vHighlight(c.ex, w)}</p>${listenHTML(c.ex, "Listen", false)}` : ""}
+  </div>`;
+}
+
+/* ---- learn: lessons of 8 words from your level upward ---- */
+async function vLessonStart(){
+  if(!sampleFn){ vstate.err = aiError({code:"no_key"}); return renderVocab(); }
+  vstate.busy = "Preparing your words…"; vstate.err = ""; renderVocab();
+  try{
+    await vocabLoad();
+    const words = vNextWords(8);
+    if(!words.length) throw {message:"No more new words on this path."};
+    await vEnsureCards(words);
+    const ok = words.filter(w => VC[w]);
+    if(!ok.length) throw {message:"Claude did not return word cards."};
+    vstate.lesson = {words:ok, i:0, learn:[]};
+  }catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not prepare the lesson" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  vstate.busy = ""; renderVocab();
+}
+function vLessonView(pane){
+  const L = vstate.lesson, w = L.words[L.i], c = VC[w];
+  pane.innerHTML = `<section class="panel">
+    <div class="dots" aria-hidden="true">${L.words.map((_, k) => `<span class="dot ${k < L.i ? "done" : ""} ${k === L.i ? "cur" : ""}"></span>`).join("")}<span class="muted">Word ${L.i + 1} of ${L.words.length}</span></div>
+    ${vCardHTML(w, c)}
+    <div class="v-yn" style="margin-top:18px"><button class="btn primary" id="vl-learn">Learn this word</button><button class="btn" id="vl-know">I already know it</button></div>
+  </section>`;
+  wireSpeak(pane);
+  const next = () => { L.i++; if(L.i >= L.words.length) vLessonEnd(); else renderVocab(); window.scrollTo({top:0, behavior:"smooth"}); };
+  $("#vl-learn", pane).onclick = () => { vSet(w, "l", {b:0, d:Date.now()}); persist(); L.learn.push(w); next(); };
+  $("#vl-know", pane).onclick = () => { vSet(w, "k", {src:"skip"}); persist(); next(); };
+}
+function vLessonEnd(){
+  const L = vstate.lesson; vstate.lesson = null;
+  if(L.learn.length){ vstate.quiz = vqNew(L.learn, "Quick check on today's words"); vstate.tab = "practise"; }
+  renderVocab();
+}
+function vLearnPane(pane){
+  if(vstate.lesson) return vLessonView(pane);
+  const next = VW ? vNextWords(8) : [], l = VS().level;
+  pane.innerHTML = `<section class="panel">
+    <h2 class="h3">${l ? "Your next words" : "Start with the level test"}</h2>
+    <p class="muted" style="margin:6px 0 14px">${l ? `Words are taken from the frequency list starting at word ${(vStartRank() + 1).toLocaleString("en-US")}, just above what you already know. Each word comes with its pronunciation, meaning, collocations and a news-style sentence.` : "Take the 3-minute level test first so lessons start at the right place. Without it, lessons start at word 2,001."}</p>
+    ${next.length ? `<p class="v-chips">${next.map(w => `<span class="v-chip">${esc(w)}</span>`).join("")}</p>` : ""}
+    ${sampleFn ? "" : '<p class="v-note">Lessons need your Claude API key. Add it in <a href="#settings">Settings</a>.</p>'}
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="vl-start"${sampleFn ? "" : " disabled"}>Start lesson · 8 words</button>${l ? "" : '<button class="btn" id="vl-test">Take the level test</button>'}</div>
+  </section>`;
+  $("#vl-start", pane).onclick = vLessonStart;
+  const t = $("#vl-test", pane); if(t) t.onclick = () => { vstate.tab = "home"; vtBegin(); };
+}
+
+/* ---- practise: recall, meaning in context, collocation ---- */
+function vqNew(words, title){ return {title:title || "Practise", words, qs:null, i:0, score:0, answered:false, missed:[], loading:false}; }
+function vqBuild(words, spot){
+  const all = Object.keys(VC), ok = words.filter(w => VC[w]);
+  const qs = ok.map(w => {
+    const c = VC[w], re = new RegExp("\\b" + reEsc(w) + "\\b", "i");
+    const colHit = arr(c.col).find(x => re.test(x));
+    const kinds = ["recall"];
+    if(all.length >= 4){ kinds.push("meaning"); if(colHit) kinds.push("colloc"); }
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    if(kind === "meaning") return {w, kind, spot:spot.includes(w), right:c.meaning, opts:shuffle([c.meaning, ...shuffle(all.filter(x => x !== w)).slice(0, 3).map(x => VC[x].meaning)])};
+    if(kind === "colloc") return {w, kind, spot:spot.includes(w), text:colHit.replace(re, "§§"), right:w, opts:shuffle([w, ...shuffle(all.filter(x => x !== w && VC[x].pos === c.pos)).concat(shuffle(all.filter(x => x !== w && VC[x].pos !== c.pos))).slice(0, 3)])};
+    return {w, kind:"recall", spot:spot.includes(w), right:w};
+  });
+  return shuffle(qs);
+}
+async function vqPrepare(q){
+  q.loading = true; vstate.err = ""; renderVocab();
+  try{
+    await vocabLoad();
+    let words = q.words.slice(0, 10), spot = [];
+    if(!q.fixed){
+      const known = shuffle(Object.keys(VS().w).filter(k => VS().w[k].s === "k" && VC[k])).slice(0, 2);
+      spot = known; words = words.concat(known);
+    }
+    if(sampleFn) await vEnsureCards(words);
+    q.qs = vqBuild(words, spot);
+    if(!q.qs.length) throw {message:"No word cards yet. Do a lesson or add words from the Read tab first."};
+  }catch(e){ vstate.err = e && e.code ? aiError(e) : (e && e.message) || "Could not start the practice."; vstate.quiz = null; }
+  q.loading = false; renderVocab();
+}
+function vqFinish(q){
+  const c = vCount();
+  return `<section class="panel"><p class="qtype">${esc(q.title)} · complete</p><p class="done-score">${q.score} / ${q.qs.length}</p>
+    ${q.missed.length ? `<h3 class="h4">Review these</h3><ul class="phr-miss">${q.missed.map(w => `<li><b>${esc(w)}</b> <span class="muted">· ${esc(VC[w].meaning)}</span><br><span class="frame-inline">${vHighlight(VC[w].ex || "", w)}</span></li>`).join("")}</ul>` : '<p class="muted">Every answer right. These words will come back later at longer intervals.</p>'}
+    <p class="muted" style="margin:10px 0 0">${c.mastered} mastered · ${c.learning} learning · ${c.known} known</p>
+    <div class="row" style="margin-top:16px"><button class="btn primary" id="vq-more">${vDue().length ? "Practise more" : "Done"}</button><button class="btn" id="vq-home">Overview</button></div></section>`;
+}
+function vQuizPane(pane){
+  let q = vstate.quiz;
+  if(!q){
+    const due = vDue(), c = vCount();
+    pane.innerHTML = `<section class="panel"><h2 class="h3">${due.length ? due.length + " word" + (due.length > 1 ? "s" : "") + " due" : "Nothing due right now"}</h2>
+      <p class="muted" style="margin:6px 0 14px">${due.length ? "Practice mixes recall, meaning in context and collocations. Words you miss come back sooner; words you get right come back later. A couple of known words are spot-checked each round." : c.learning || c.mastered ? "Come back later: your learning words are scheduled for review." : "Learn some words first, then practise them here."}</p>
+      ${vstate.err ? `<p class="v-note">${esc(vstate.err)}</p>` : ""}
+      <div class="row"><button class="btn primary" id="vq-go"${due.length ? "" : " disabled"}>Start practice</button><button class="btn" id="vq-learn">Learn new words</button></div></section>`;
+    $("#vq-go", pane).onclick = () => { vstate.err = ""; vstate.quiz = vqNew(shuffle(due), "Practice"); vqPrepare(vstate.quiz); };
+    $("#vq-learn", pane).onclick = () => { vstate.tab = "learn"; renderVocab(); };
+    return;
+  }
+  if(q.loading){ pane.innerHTML = `<section class="panel"><p class="v-wait">Preparing your questions…</p></section>`; return; }
+  if(!q.qs){ q.fixed = q.title !== "Practice"; vqPrepare(q); return; }
+  if(q.i >= q.qs.length){
+    pane.innerHTML = vqFinish(q);
+    $("#vq-more", pane).onclick = () => { vstate.quiz = null; renderVocab(); };
+    $("#vq-home", pane).onclick = () => { vstate.quiz = null; vstate.tab = "home"; renderVocab(); };
+    return;
+  }
+  const cur = q.qs[q.i], w = cur.w, c = VC[w], re = new RegExp("\\b" + reEsc(w) + "\\b", "i");
+  const head = `<div class="dots" aria-hidden="true">${q.qs.map((_, k) => `<span class="dot ${k < q.i ? "done" : ""} ${k === q.i ? "cur" : ""}"></span>`).join("")}<span class="muted">Question ${q.i + 1} of ${q.qs.length}</span></div>`;
+  let body;
+  if(cur.kind === "recall"){
+    body = `<p class="qtype">Type the word${cur.spot ? " · spot check" : ""}</p><p class="qtext">${esc(c.meaning)}</p><p class="muted" style="margin:0 0 12px">${esc(c.pos)} · starts with “${esc(w[0])}” · ${w.length} letters</p>
+      <div class="row" style="margin-top:0"><input id="vq-in" class="field" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your answer"><button class="btn primary" id="vq-check">Check</button></div>`;
+  }else{
+    body = `<p class="qtype">${cur.kind === "meaning" ? "What does it mean here?" : "Complete the collocation"}${cur.spot ? " · spot check" : ""}</p>
+      <p class="qtext frame-inline">${cur.kind === "meaning" ? vHighlight(c.ex || w, w) + (c.ex ? "" : "") : esc(cur.text).replace("§§", '<span class="blank">_____</span>')}</p>
+      <div class="opts">${cur.opts.map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  }
+  pane.innerHTML = `<section class="panel">${head}${body}<div id="vqfb" class="qfb" aria-live="polite"></div>
+    <div class="next-row" style="margin-top:18px"><button class="btn primary" id="vq-next" disabled>${q.i + 1 === q.qs.length ? "See result" : "Next question"} →</button></div></section>`;
+  const fb = $("#vqfb", pane), nx = $("#vq-next", pane);
+  const settle = ok => {
+    q.answered = true;
+    vMark(w, ok);
+    if(ok) q.score++; else q.missed.push(w);
+    fb.className = "qfb " + (ok ? "ok" : "no");
+    fb.innerHTML = `<b>${ok ? "Correct." : "Not quite."}</b> <b>${esc(w)}</b> <span class="v-ipa">${esc(c.ipa)}</span>: ${esc(c.meaning)}.<p class="frame-inline" style="margin:8px 0">${vHighlight(c.ex || "", w)}</p>${listenHTML(c.ex || w, "Listen", false)}`;
+    wireSpeak(fb);
+    nx.disabled = false; nx.focus();
+  };
+  if(cur.kind === "recall"){
+    const inp = $("#vq-in", pane), go = () => { if(q.answered || !inp.value.trim()) return; inp.disabled = true; $("#vq-check", pane).disabled = true; settle(inp.value.trim().toLowerCase() === w); };
+    $("#vq-check", pane).onclick = go; inp.onkeydown = e => { if(e.key === "Enter") go(); }; inp.focus();
+  }else{
+    pane.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if(q.answered) return;
+      const ok = b.dataset.o === cur.right;
+      pane.querySelectorAll(".opt").forEach(x => { x.disabled = true; if(x.dataset.o === cur.right) x.classList.add("right"); });
+      if(!ok) b.classList.add("wrong");
+      settle(ok);
+    });
+  }
+  nx.onclick = () => { q.i++; q.answered = false; renderVocab(); };
+}
+
+/* ---- read: classify every word of a text, tap to learn, then check understanding ---- */
+function vForms(w){
+  const f = [w], add = x => { if(x.length >= 2) f.push(x); };
+  if(w.endsWith("'s")) add(w.slice(0, -2));
+  if(w.endsWith("n't")) add(w.slice(0, -3));
+  if(/ies$/.test(w)) add(w.slice(0, -3) + "y");
+  if(/(es|ed)$/.test(w)) add(w.slice(0, -2));
+  if(/(s|d)$/.test(w)) add(w.slice(0, -1));
+  if(/ied$/.test(w)) add(w.slice(0, -3) + "y");
+  if(/ed$/.test(w) && /(.)\1$/.test(w.slice(0, -2))) add(w.slice(0, -3));
+  if(/ing$/.test(w)){ const s = w.slice(0, -3); add(s); add(s + "e"); if(/(.)\1$/.test(s)) add(s.slice(0, -1)); }
+  if(/ly$/.test(w)){ add(w.slice(0, -2)); }
+  if(/ily$/.test(w)) add(w.slice(0, -3) + "y");
+  if(/(er|est)$/.test(w)) { add(w.replace(/(er|est)$/, "")); add(w.replace(/(er|est)$/, "e")); }
+  return f;
+}
+function vKind(tok, start, targets){
+  const lower = tok.toLowerCase().replace(/’/g, "'");
+  if(/^[A-Z]/.test(tok) && !start && tok !== "I") return "name";
+  const forms = vForms(lower);
+  for(const f of forms){ const st = vStatus(f); if(st === "known" || st === "mastered") return "known"; if(st === "learning") return "learning"; }
+  let best = -1;
+  for(const f of forms){ const r = vRank(f); if(r >= 0 && (best < 0 || r < best)) best = r; }
+  if(targets && forms.some(f => targets.has(f))) return "target";
+  if(best >= 0 && best < vKnownLimit()) return "known";
+  if(lower.length <= 2) return "known";
+  return "unknown";
+}
+const TOKEN_RE = /[A-Za-z]+(?:['’][A-Za-z]+)?/g;
+function vAnalyze(text, targets){
+  const html = [], count = {known:0, learning:0, unknown:0, target:0, name:0}, unk = new Map();
+  text.split(/\n{1,}/).filter(p => p.trim()).forEach(par => {
+    let last = 0, m, out = "";
+    TOKEN_RE.lastIndex = 0;
+    while((m = TOKEN_RE.exec(par))){
+      const before = par.slice(0, m.index).trimEnd(), start = !before || /[.!?]["'”’)]*$/.test(before);
+      const k = vKind(m[0], start, targets);
+      out += esc(par.slice(last, m.index));
+      last = m.index + m[0].length;
+      count[k]++;
+      if(k === "name") out += esc(m[0]);
+      else {
+        const base = vForms(m[0].toLowerCase().replace(/’/g, "'")).find(f => vRank(f) >= 0) || m[0].toLowerCase();
+        if(k === "unknown" || k === "target") unk.set(base, (unk.get(base) || 0) + 1);
+        out += `<span class="vw ${k === "known" ? "" : k}" data-w="${esc(m[0].toLowerCase().replace(/’/g, "'"))}" data-b="${esc(base)}"${k === "known" ? "" : ' role="button" tabindex="0"'}>${esc(m[0])}</span>`;
+      }
+    }
+    out += esc(par.slice(last));
+    html.push("<p>" + out + "</p>");
+  });
+  const words = count.known + count.learning + count.unknown + count.target;
+  const covered = count.known;   // words still being learned do not count as known yet
+  return {html:html.join(""), count, words, coverage:words ? covered / words : 1, unknown:[...unk.keys()].sort((a, b) => (vRank(a) < 0 ? 1e9 : vRank(a)) - (vRank(b) < 0 ? 1e9 : vRank(b)))};
+}
+const TOPICS = ["Business and economy", "Technology", "World affairs", "Science and health", "Climate and energy", "Work and careers"];
+function vPassagePrompt(topic, targets){
+  const size = (VS().level && VS().level.size) || 3000;
+  return `Write a short news-style article (150 to 190 words, 2 or 3 paragraphs, plain text) on this topic: ${topic}.
+The reader knows about the ${size.toLocaleString("en-US")} most common English words. Use mostly common vocabulary and simple, clear structure, and include these target words naturally, each at least once: ${targets.join(", ")}. Do not use markdown. Give the article a short headline.
+Reply with JSON only: {"title":"headline","text":"the article text with paragraphs separated by a blank line"}`;
+}
+async function vGenerate(){
+  if(!sampleFn){ vstate.err = aiError({code:"no_key"}); return renderVocab(); }
+  const topic = ($("#vr-topic") || {}).value || TOPICS[0];
+  vstate.busy = "Writing a news passage…"; vstate.err = ""; renderVocab();
+  try{
+    await vocabLoad();
+    const targets = vNextWords(4);
+    const j = await askJSON(vPassagePrompt(topic, targets));
+    if(!j || !j.text) throw {message:"Claude returned no passage."};
+    vstate.read = {title:String(j.title || topic).slice(0, 120), text:String(j.text).slice(0, 4000), targets:new Set(targets), generated:true, qs:null, answers:[], graded:null};
+    vReadAnalyse();
+  }catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not write a passage" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  vstate.busy = ""; renderVocab();
+}
+function vReadAnalyse(){ const r = vstate.read; r.an = vAnalyze(r.text, r.targets); }
+async function vReadPaste(){
+  const text = ($("#vr-text") || {}).value || "";
+  if(text.trim().split(/\s+/).length < 20){ vstate.err = "Paste at least a few sentences (20 words or more)."; return renderVocab(); }
+  vstate.err = ""; vstate.busy = "Analysing…"; renderVocab();
+  try{ await vocabLoad(); vstate.read = {title:"Your text", text:text.slice(0, 12000), targets:null, generated:false, qs:null, answers:[], graded:null}; vReadAnalyse(); }
+  catch(e){ vstate.err = "The word list could not be loaded. Check your connection and try again."; }
+  vstate.busy = ""; renderVocab();
+}
+function vSheetClose(){ const s = $("#v-sheet"); if(s) s.remove(); vstate.sheet = null; }
+async function vSheetOpen(el){
+  vSheetClose();
+  const w = el.dataset.w, base = el.dataset.b, par = el.closest("p"), ctx = par ? par.textContent.trim().slice(0, 400) : "";
+  const key = VC[base] ? base : VC[w] ? w : "";
+  const sh = document.createElement("div");
+  sh.className = "sheet"; sh.id = "v-sheet";
+  sh.innerHTML = `<div class="sheet-card v-sheetcard" role="dialog" aria-label="Word"><div class="sheet-grip" aria-hidden="true"></div><div id="v-sbody"></div></div>`;
+  document.body.appendChild(sh);
+  sh.addEventListener("click", e => { if(e.target === sh) vSheetClose(); });
+  const body = $("#v-sbody", sh);
+  const draw = (word, c, loading, err) => {
+    body.innerHTML = `${c ? vCardHTML(word, c) : `<p class="v-word">${esc(word)}</p>${loading ? '<p class="v-wait">Looking it up…</p>' : ""}${err ? `<p class="v-note">${esc(err)}</p>` : ""}${listenHTML(word, "Listen", false)}`}
+      <div class="v-yn" style="margin-top:14px"><button class="btn primary" id="vs-add">Add to learning</button><button class="btn" id="vs-know">I know it</button><button class="btn ghost" id="vs-close">Close</button></div>`;
+    wireSpeak(body);
+    $("#vs-close", body).onclick = vSheetClose;
+    $("#vs-add", body).onclick = () => { vSet(base, "l", {b:0, d:Date.now()}); persist(); vSheetClose(); vReadAnalyse(); renderVocab(); showVToast("Added “" + base + "” to your learning words"); };
+    $("#vs-know", body).onclick = () => { vSet(base, "k", {src:"read"}); persist(); vSheetClose(); vReadAnalyse(); renderVocab(); showVToast("Marked “" + base + "” as known"); };
+  };
+  if(key){ draw(key, VC[key]); return; }
+  draw(w, null, !!sampleFn, sampleFn ? "" : "Add your Claude API key in Settings to see the meaning. You can still add the word to your learning list.");
+  if(!sampleFn) return;
+  try{
+    const j = await askJSON(`Explain the word "${w}" as used in this sentence from a news-style text: "${ctx}"
+Give: w (the base form, lowercase), ipa (General American IPA between slashes), pos, meaning (plain English, at most 18 words, for THIS context), col (3 short common collocations containing the word), ex (a different natural news-style sentence, 14 to 24 words, containing the word), cefr (B1, B2, C1 or C2).
+Reply with JSON only: {"w":"...","ipa":"/.../","pos":"...","meaning":"...","col":["..."],"ex":"...","cefr":"B2"}`);
+    const p = vCardFrom(j);
+    if(!p) throw {message:"No definition returned."};
+    VC[p[0]] = p[1]; vcSave();
+    el.dataset.b = p[0];
+    if($("#v-sheet")) draw(p[0], p[1]);
+  }catch(e){ if($("#v-sheet")) draw(w, null, false, aiError(e).replace("Your partner didn't answer", "No definition")); }
+}
+function showVToast(msg){
+  let t = $("#v-toast"); if(!t){ t = document.createElement("div"); t.id = "v-toast"; t.className = "v-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2400);
+}
+function vQuestionsPrompt(text){
+  return `Write 4 comprehension questions for an advanced English learner about this article. Mix: 1 about the main idea, 1 about a specific detail, 1 requiring inference, 1 asking what a particular word or phrase from the text means in context. Questions must be answerable in one or two sentences.
+Article:
+"""
+${text.slice(0, 6000)}
+"""
+Reply with JSON only: {"questions":["...","...","...","..."]}`;
+}
+function vGradePrompt(text, qs, answers){
+  return `You are grading an advanced English learner's reading comprehension. Be fair and concise.
+Article:
+"""
+${text.slice(0, 6000)}
+"""
+${qs.map((q, i) => `Question ${i + 1}: ${q}\nLearner's answer: ${answers[i] || "(no answer)"}`).join("\n\n")}
+For each question give score (0 = wrong or missing, 1 = partly right, 2 = right) and a one-sentence comment that says what the text actually says. Then give overall (0 to 100) and one sentence of advice.
+Reply with JSON only: {"results":[{"score":2,"comment":"..."}],"overall":80,"advice":"..."}`;
+}
+async function vQuestions(){
+  const r = vstate.read; vstate.busy = "Writing questions…"; vstate.err = ""; renderVocab();
+  try{ const j = await askJSON(vQuestionsPrompt(r.text)); r.qs = arr(j && j.questions).map(String).slice(0, 4); if(!r.qs.length) throw {message:"No questions returned."}; r.answers = r.qs.map(() => ""); }
+  catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not write questions" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  vstate.busy = ""; renderVocab();
+}
+async function vGrade(){
+  const r = vstate.read;
+  vstate.busy = "Grading your answers…"; vstate.err = ""; renderVocab();
+  try{
+    const j = await askJSON(vGradePrompt(r.text, r.qs, r.answers));
+    const res = arr(j && j.results).slice(0, r.qs.length).map(x => ({score:Math.max(0, Math.min(2, +x.score || 0)), comment:String(x.comment || "").slice(0, 300)}));
+    if(res.length !== r.qs.length) throw {message:"Incomplete grading."};
+    r.graded = {res, overall:Math.max(0, Math.min(100, Math.round(+j.overall || 0))), advice:String(j.advice || "").slice(0, 300)};
+    const v = VS(); v.reads.push({at:Date.now(), cov:Math.round(r.an.coverage * 100), words:r.an.words, q:r.graded.overall, gen:!!r.generated}); v.reads = v.reads.slice(-60); persist();
+  }catch(e){ vstate.err = e && e.code ? aiError(e) : "Could not grade" + (e && e.message ? ": " + e.message : "") + ". Try again."; }
+  vstate.busy = ""; renderVocab();
+}
+function vReadPane(pane){
+  const r = vstate.read;
+  if(!r){
+    pane.innerHTML = `<section class="panel"><h2 class="h3">Read a text</h2>
+      <p class="muted" style="margin:6px 0 12px">Paste a news article or any text. Words you don't know yet are highlighted; tap one to see what it means and add it to your learning list.</p>
+      <textarea id="vr-text" class="field" rows="6" placeholder="Paste an article here…" aria-label="Text to read"></textarea>
+      <div class="row"><button class="btn primary" id="vr-go">Analyse text</button></div></section>
+      <section class="panel"><h2 class="h3">Or get a news-style passage</h2>
+      <p class="muted" style="margin:6px 0 12px">Claude writes a short article that uses mostly words you know, plus a few new words from your learning path.</p>
+      <label class="lbl" for="vr-topic">Topic</label><select id="vr-topic" class="field">${TOPICS.map(t => `<option>${t}</option>`).join("")}</select>
+      <div class="row"><button class="btn" id="vr-gen"${sampleFn ? "" : " disabled"}>Write a passage</button></div>
+      ${sampleFn ? "" : '<p class="v-note">Needs your Claude API key. Add it in <a href="#settings">Settings</a>.</p>'}</section>`;
+    $("#vr-go", pane).onclick = vReadPaste; $("#vr-gen", pane).onclick = vGenerate;
+    return;
+  }
+  const an = r.an, pct = Math.round(an.coverage * 100), unk = an.unknown;
+  const msg = pct >= 98 ? "Very comfortable." : pct >= 95 ? "Comfortable: you can read this without a dictionary." : pct >= 90 ? "Readable, with some effort." : "Hard: many words are new.";
+  pane.innerHTML = `<section class="panel">
+    <div class="row" style="margin-top:0"><h2 class="h3" style="margin:0">${esc(r.title)}</h2><span class="spacer"></span><button class="btn ghost" id="vr-new">New text</button></div>
+    <div class="v-cov"><div class="v-covnum">${pct}%</div><div><b>of the words are known</b><br><span class="muted">${esc(msg)} ${an.words.toLocaleString("en-US")} words${an.count.learning ? ", " + an.count.learning + " in your learning list" : ""}, ${unk.length} new.</span></div></div>
+    <div class="v-prog" aria-hidden="true"><span style="width:${pct}%"></span></div>
+    <p class="v-legend"><span class="vw unknown">new</span><span class="vw learning">learning</span>${r.targets ? '<span class="vw target">target</span>' : ""}<span>tap a highlighted word</span></p>
+    <div class="v-text" lang="en">${an.html}</div>
+    ${unk.length ? `<div class="row"><button class="btn primary" id="vr-addall">Add all ${unk.length} new words to learning</button></div>` : ""}
+  </section>
+  <section class="panel" id="vr-q"></section>`;
+  $("#vr-new", pane).onclick = () => { vstate.read = null; vstate.err = ""; renderVocab(); };
+  const aa = $("#vr-addall", pane); if(aa) aa.onclick = () => { unk.forEach(w => { if(!vEntry(w)) vSet(w, "l", {b:0, d:Date.now()}); }); persist(); vReadAnalyse(); renderVocab(); showVToast("Added " + unk.length + " words to your learning list"); };
+  pane.querySelectorAll(".vw[role=button]").forEach(el => { el.onclick = () => vSheetOpen(el); el.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); vSheetOpen(el); } }; });
+  const q = $("#vr-q", pane);
+  if(!r.qs){
+    q.innerHTML = `<h2 class="h3">Check your understanding</h2><p class="muted" style="margin:6px 0 12px">Four questions on the text, graded by Claude.</p><div class="row"><button class="btn" id="vq-make"${sampleFn ? "" : " disabled"}>Start the questions</button></div>${sampleFn ? "" : '<p class="v-note">Needs your Claude API key. Add it in <a href="#settings">Settings</a>.</p>'}`;
+    $("#vq-make", q).onclick = vQuestions;
+  }else if(!r.graded){
+    q.innerHTML = `<h2 class="h3">Check your understanding</h2>${r.qs.map((x, i) => `<label class="lbl" for="vqa-${i}" style="margin-top:14px">${i + 1}. ${esc(x)}</label><textarea id="vqa-${i}" class="field" rows="2" data-i="${i}">${esc(r.answers[i] || "")}</textarea>`).join("")}<div class="row"><button class="btn primary" id="vq-grade">Submit answers</button></div>`;
+    q.querySelectorAll("textarea").forEach(t => t.oninput = () => { r.answers[+t.dataset.i] = t.value; });
+    $("#vq-grade", q).onclick = vGrade;
+  }else{
+    const g = r.graded;
+    q.innerHTML = `<h2 class="h3">Your result</h2><p class="done-score" style="margin:6px 0">${g.overall} / 100</p>${r.qs.map((x, i) => `<div class="v-res s${g.res[i].score}"><b>${i + 1}. ${esc(x)}</b><p style="margin:4px 0">Your answer: ${esc(r.answers[i] || "(none)")}</p><p class="muted" style="margin:0">${["Not quite", "Partly right", "Right"][g.res[i].score]}. ${esc(g.res[i].comment)}</p></div>`).join("")}${g.advice ? `<p style="margin-top:12px">${esc(g.advice)}</p>` : ""}`;
+  }
+}
+
+/* ---- overview, backup, page ---- */
+function vSpark(vals, fmt){
+  if(!vals.length) return "";
+  const max = Math.max(...vals, 1);
+  return `<div class="v-spark">${vals.map(v => `<span class="v-sp" style="--h:${Math.max(6, Math.round(100 * v / max))}%"><i>${fmt(v)}</i></span>`).join("")}</div>`;
+}
+function vExport(){
+  const data = {app:"fluent-at-work-vocabulary", v:1, exportedAt:new Date().toISOString(), vocab:VS(), cards:VC};
+  const blob = new Blob([JSON.stringify(data)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "fluent-at-work-vocabulary-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const vRankOf = e => ({k:2, m:3, l:1}[e && e.s] || 0);
+function vImport(file){
+  const fr = new FileReader();
+  fr.onerror = () => showVToast("Could not read that file");
+  fr.onload = () => {
+    let d; try{ d = JSON.parse(fr.result); }catch(e){ return showVToast("That file is not valid JSON"); }
+    if(!d || d.app !== "fluent-at-work-vocabulary" || !d.vocab || typeof d.vocab.w !== "object") return showVToast("That is not a vocabulary backup from this app");
+    const inc = Object.keys(d.vocab.w).filter(k => /^[a-z']{1,40}$/.test(k) && d.vocab.w[k] && ["k", "l", "m"].includes(d.vocab.w[k].s));
+    if(!confirm(`Merge ${inc.length} words from this backup into your progress? Nothing is deleted; for words in both, the more advanced status or the newer record is kept.`)) return;
+    const v = VS();
+    inc.forEach(k => {
+      const a = v.w[k], b = d.vocab.w[k];
+      if(!a || vRankOf(b) > vRankOf(a) || (vRankOf(b) === vRankOf(a) && (+b.t || 0) > (+a.t || 0))) v.w[k] = {s:b.s, b:+b.b || 0, d:+b.d || 0, r:+b.r || 0, x:+b.x || 0, t:+b.t || 0, src:b.src ? String(b.src).slice(0, 10) : undefined};
+    });
+    const seen = new Set(v.tests.map(t => t.at)); arr(d.vocab.tests).forEach(t => { if(t && t.size && !seen.has(t.at)) v.tests.push(t); });
+    v.tests.sort((a, b) => a.at - b.at); v.tests = v.tests.slice(-30);
+    const seenR = new Set(v.reads.map(t => t.at)); arr(d.vocab.reads).forEach(t => { if(t && !seenR.has(t.at)) v.reads.push(t); });
+    v.reads.sort((a, b) => a.at - b.at); v.reads = v.reads.slice(-60);
+    if(d.vocab.level && (!v.level || (+d.vocab.level.at || 0) > (+v.level.at || 0))) v.level = d.vocab.level;
+    if(d.cards && typeof d.cards === "object") Object.keys(d.cards).forEach(k => { const c = vCardFrom(Object.assign({w:k}, d.cards[k])); if(c && !VC[c[0]]) VC[c[0]] = c[1]; });
+    vcSave(); persist(); renderVocab(); showVToast("Backup merged");
+  };
+  fr.readAsText(file);
+}
+function vtBegin(){
+  vstate.err = ""; vstate.busy = "Loading the word list…"; renderVocab();
+  vocabLoad().then(() => { const t = vstate.test = vtNew(); t.items = vtItems(t); vstate.busy = ""; renderVocab(); })
+    .catch(() => { vstate.busy = ""; vstate.err = "The word list could not be loaded. Check your connection and try again."; renderVocab(); });
+}
+function vHomePane(pane){
+  const v = VS(), c = vCount(), due = vDue().length, l = v.level;
+  const tests = v.tests.slice(-6), reads = v.reads.slice(-6);
+  pane.innerHTML = `<section class="panel">
+    ${l ? `<p class="qtype">Estimated vocabulary</p><p class="done-score" style="margin-bottom:2px">≈ ${l.size.toLocaleString("en-US")} words</p><p class="v-level">${esc(vLevelName(l.size))}</p>
+      <p class="muted" style="margin:6px 0 0">About ${Math.round(100 * vCoverage(l.size))}% of the words in a typical news article. Tested ${new Date(l.at).toLocaleDateString("en-GB", {day:"numeric", month:"short"})}.</p>
+      ${tests.length > 1 ? `<p class="lab" style="margin:14px 0 6px">Estimate over time</p>${vSpark(tests.map(t => t.size), n => (n / 1000).toFixed(1) + "k")}` : ""}`
+      : `<p class="qtype">Find your level</p><h2 class="h3" style="margin:4px 0 6px">A 3-minute vocabulary test</h2><p class="muted" style="margin:0">You see single words from common to rare, some of them made up, and say which you know. It estimates your vocabulary size and where your learning path should start.</p>`}
+    <div class="row"><button class="btn primary" id="vh-test">${l ? "Retake the test" : "Take the level test"}</button></div>
+  </section>
+  <section class="panel">
+    <div class="v-stats">
+      <div><b>${c.known}</b><span>known</span></div><div><b>${c.learning}</b><span>learning</span></div><div><b>${c.mastered}</b><span>mastered</span></div><div><b>${due}</b><span>due</span></div>
+    </div>
+    <p class="muted" style="margin:12px 0 0">Known words are never shown to you as new again. Learning words come back on a schedule until you master them.</p>
+    <div class="row"><button class="btn primary" id="vh-learn">Learn new words</button>${due ? `<button class="btn" id="vh-prac">Practise ${due} due</button>` : ""}<button class="btn" id="vh-read">Read a text</button></div>
+  </section>
+  ${reads.length ? `<section class="panel"><h2 class="h3">Reading progress</h2><p class="muted" style="margin:6px 0 10px">Share of words you knew in the texts you read.</p>${vSpark(reads.map(r => r.cov), n => n + "%")}</section>` : ""}
+  <section class="panel"><h2 class="h3">Backup</h2><p class="muted" style="margin:6px 0 12px">Save your vocabulary progress as a file, or restore it on another phone. Merging never deletes anything.</p>
+    <div class="row" style="margin-top:0"><button class="btn" id="vh-export">Export JSON</button><button class="btn" id="vh-import">Import JSON</button><input type="file" id="vh-file" accept="application/json,.json" hidden></div></section>
+  <p class="muted v-credit">Word ranking: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> (CC BY-SA 4.0), filtered with WordNet 3.0.</p>`;
+  $("#vh-test", pane).onclick = () => { if(l && !confirm("Retake the level test? Your words and progress are kept.")) return; vtBegin(); };
+  $("#vh-learn", pane).onclick = () => { vstate.tab = "learn"; renderVocab(); };
+  const p = $("#vh-prac", pane); if(p) p.onclick = () => { vstate.tab = "practise"; vstate.quiz = null; renderVocab(); };
+  $("#vh-read", pane).onclick = () => { vstate.tab = "read"; renderVocab(); };
+  $("#vh-export", pane).onclick = vExport;
+  $("#vh-import", pane).onclick = () => $("#vh-file", pane).click();
+  $("#vh-file", pane).onchange = e => { if(e.target.files[0]) vImport(e.target.files[0]); e.target.value = ""; };
+}
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-vocab-quiz]")){ vstate.tab = "practise"; vstate.quiz = null; } });
+function renderVocab(){
+  setNav("vocab");
+  app.innerHTML = `
+  <header class="page-head"><p class="eyebrow">Vocabulary</p><h1>Read any text with confidence</h1>
+  <p class="lede">Find your level, learn the most useful words above it, and read news with words you know. Words you've learned are tracked and never repeated as new.</p></header>
+  <div class="tabs" role="tablist">${[["home", "Overview"], ["learn", "Learn"], ["read", "Read"], ["practise", "Practise"]].map(([k, l], i) => `<button role="tab" aria-selected="${vstate.tab === k && !vstate.test && !vstate.testResult}" data-vtab="${k}"><span>${i + 1}</span>${l}${k === "practise" && vDue().length ? ` <span class="pill due">${vDue().length}</span>` : ""}</button>`).join("")}</div>
+  ${vstate.err ? `<p class="v-note" role="alert" style="margin:0">${esc(vstate.err)}</p>` : ""}
+  <div id="vpane" class="stack"></div>`;
+  app.querySelectorAll("[data-vtab]").forEach(b => b.onclick = () => {
+    vstate.tab = b.dataset.vtab; vstate.test = null; vstate.testResult = null; vstate.err = "";
+    if(vstate.tab === "practise" && vstate.quiz && vstate.quiz.qs && vstate.quiz.i >= vstate.quiz.qs.length) vstate.quiz = null;
+    renderVocab();
+  });
+  const pane = $("#vpane");
+  if(vstate.busy){ pane.innerHTML = `<section class="panel"><p class="v-wait">${esc(vstate.busy)}</p></section>`; return; }
+  if(vstate.test) vtView(pane);
+  else if(vstate.testResult) vtResultView(pane);
+  else if(vstate.tab === "learn"){
+    if(VW || vstate.lesson) vLearnPane(pane);
+    else { pane.innerHTML = '<section class="panel"><p class="v-wait">Loading the word list…</p></section>'; vocabLoad().then(() => { if(vstate.tab === "learn") renderVocab(); }).catch(() => { pane.innerHTML = '<section class="panel"><p class="v-note">The word list could not be loaded. Check your connection and reload.</p></section>'; }); }
+  }
+  else if(vstate.tab === "read") vReadPane(pane);
+  else if(vstate.tab === "practise") vQuizPane(pane);
+  else vHomePane(pane);
+  wireSpeak(app);
+}
+function vocabNote(){ const c = vCount(), n = c.known + c.learning + c.mastered, d = vDue().length; return n ? `${n} words tracked${d ? " · " + d + " due" : ""}` : "Find your level in 3 minutes"; }
+
 function route(){
   const h = (location.hash || "").slice(1);
   if(h.startsWith("card-")){
@@ -2882,6 +3562,7 @@ function route(){
   if(h === "partner") return renderPartner();
   if(h === "settings") return renderSettings();
   if(h === "phrases") return renderPhrases();
+  if(h === "vocab") return renderVocab();
   if(h === "natural") return renderNatural();
   if(h === "frames") return renderFrames();
   renderLibrary();
